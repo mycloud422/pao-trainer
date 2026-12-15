@@ -1139,11 +1139,7 @@
         } else if (e.key === ' ') {
           e.preventDefault();
           if (e.repeat) return;
-          if (e.shiftKey) {
-            startPeek();
-          } else {
-            revealAndSkip();
-          }
+          startPeek();
         } else if (e.key === '?') {
           e.preventDefault();
           const toggle = document.getElementById('toggle-phonetics');
@@ -1154,7 +1150,7 @@
       });
 
       document.addEventListener('keyup', (e) => {
-        if (state.isPeeking && (e.key === ' ' || e.key === 'Shift')) {
+        if (state.isPeeking && e.key === ' ') {
           endPeek();
         }
       });
@@ -1163,17 +1159,14 @@
       document.getElementById('btn-submit').addEventListener('click', () => checkSubmission(false));
       const revealBtn = document.getElementById('btn-reveal');
       revealBtn.addEventListener('pointerdown', (e) => {
-        if (e.shiftKey) {
-          e.preventDefault();
-          startPeek();
-        }
+        e.preventDefault();
+        startPeek();
       });
       document.addEventListener('pointerup', () => {
         if (state.isPeeking) endPeek();
       });
-      revealBtn.addEventListener('click', (e) => {
-        if (e.shiftKey || state.isPeeking) return;
-        revealAndSkip();
+      document.addEventListener('pointercancel', () => {
+        if (state.isPeeking) endPeek();
       });
       document.getElementById('btn-restart').addEventListener('click', () => startSession());
 
