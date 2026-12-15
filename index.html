@@ -902,15 +902,22 @@
       }, 85);
     }
 
+    function getAcceptedAnswers(raw) {
+      return String(raw || '')
+        .split(',')
+        .map(s => s.trim().toLowerCase())
+        .filter(Boolean);
+    }
+
     function checkSubmission(isAutoCheck = false) {
       if (!state.currentItem) return;
       const inputEl = document.getElementById('answer-input');
       const typed = inputEl.value.trim().toLowerCase();
-      const target = (state.currentItem[state.column] || '').trim().toLowerCase();
+      const accepted = getAcceptedAnswers(state.currentItem[state.column]);
 
       if (!typed) return;
 
-      if (typed === target) {
+      if (accepted.includes(typed)) {
         handleCorrectAnswer();
         return;
       }
