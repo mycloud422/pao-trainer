@@ -391,6 +391,9 @@
       <div class="flex flex-wrap items-center gap-2">
         <input id="table-search" type="text" placeholder="Filter # or word..." class="bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-lg px-3 py-1.5 text-xs text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:border-zinc-400 dark:focus:border-zinc-600 w-44 sm:w-52" />
         
+        <button id="btn-export-csv" class="px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 text-xs font-medium transition-colors">
+          Export CSV
+        </button>
         <button id="btn-reset-stats" class="w-[116px] text-center whitespace-nowrap py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 text-xs font-medium transition-colors">
           Reset Stats
         </button>
@@ -1228,6 +1231,30 @@
           row[field] = e.target.value;
           saveDictionary();
         }
+      });
+
+      // Export Dictionary as CSV
+      document.getElementById('btn-export-csv').addEventListener('click', () => {
+        const csvEscape = (val) => `"${String(val || '').replace(/"/g, '""')}"`;
+        const header = ['Number', 'Phonetics', 'Person', 'Action', 'Object'].join(',');
+        const rows = dictionary.map(r => [
+          csvEscape(r.Number),
+          csvEscape(r.Phonetics),
+          csvEscape(r.Person),
+          csvEscape(r.Action),
+          csvEscape(r.Object)
+        ].join(','));
+        const csvContent = [header, ...rows].join('\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'pao-dictionary.csv';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+        showToast('Exported pao-dictionary.csv', 'success');
       });
 
       // Two-Click Reset Stats Confirmation
