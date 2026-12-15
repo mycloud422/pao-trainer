@@ -394,6 +394,10 @@
       <div class="flex flex-wrap items-center gap-2">
         <input id="table-search" type="text" placeholder="Filter # or word..." class="bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-lg px-3 py-1.5 text-xs text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:border-zinc-400 dark:focus:border-zinc-600 w-44 sm:w-52" />
         
+        <button id="btn-import-csv" class="px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 text-xs font-medium transition-colors">
+          Import CSV
+        </button>
+        <input id="csv-file-input" type="file" accept=".csv,text/csv" class="hidden" />
         <button id="btn-export-csv" class="px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 text-xs font-medium transition-colors">
           Export CSV
         </button>
@@ -1281,9 +1285,14 @@
         }
       });
 
-      // Export Dictionary as CSV
+      // Export Dictionary as CSV (with local date & time in filename)
       document.getElementById('btn-export-csv').addEventListener('click', () => {
         const csvEscape = (val) => `"${String(val || '').replace(/"/g, '""')}"`;
+        const now = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        const stamp = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}_${pad(now.getHours())}-${pad(now.getMinutes())}-${pad(now.getSeconds())}`;
+        const filename = `pao-dictionary-${stamp}.csv`;
+
         const header = ['Number', 'Phonetics', 'Person', 'Action', 'Object'].join(',');
         const rows = dictionary.map(r => [
           csvEscape(r.Number),
@@ -1297,12 +1306,123 @@
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = url;
-        link.download = 'pao-dictionary.csv';
+        link.download = filename;
         document.body.appendChild(link);
         link.click();
         link.remove();
         URL.revokeObjectURL(url);
-        showToast('Exported pao-dictionary.csv', 'success');
+        showToast(`Exported ${filename}`, 'success');
+      });
+
+      // Import Dictionary from CSV
+      function parseCsvRows(text) {
+        const rows = [];
+        let row = [];
+        let field = '';
+        let inQuotes = false;
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i];
+          if (inQuotes) {
+            if (ch === '"') {
+              if (text[i + 1] === '"') {
+                field += '"';
+                i++;
+              } else {
+                inQuotes = false;
+              }
+            } else {
+              field += ch;
+            }
+          } else {
+            if (ch === '"') {
+              inQuotes = true;
+            } else if (ch === ',') {
+              row.push(field);
+              field = '';
+            } else if (ch === '\r' || ch === '\n') {
+              if (ch === '\r' && text[i + 1] === '\n') i++;
+              row.push(field);
+              if (row.some(cell => cell.trim() !== '')) rows.push(row);
+              row = [];
+              field = '';
+            } else {
+              field += ch;
+            }
+          }
+        }
+        if (field !== '' || row.length > 0) {
+          row.push(field);
+          if (row.some(cell => cell.trim() !== '')) rows.push(row);
+        }
+        return rows;
+      }
+
+      const csvFileInput = document.getElementById('csv-file-input');
+      document.getElementById('btn-import-csv').addEventListener('click', () => {
+        csvFileInput.click();
+      });
+
+      csvFileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = parseCsvRows(String(reader.result || ''));
+            if (parsed.length === 0) {
+              showToast('CSV file is empty.', 'error');
+              return;
+            }
+            const firstRowLower = parsed[0].map(c => c.trim().toLowerCase());
+            const hasHeader = firstRowLower.includes('number') || firstRowLower.includes('person') || firstRowLower.includes('object');
+            const idx = {
+              number: hasHeader ? firstRowLower.indexOf('number') : 0,
+              phonetics: hasHeader ? firstRowLower.indexOf('phonetics') : 1,
+              person: hasHeader ? firstRowLower.indexOf('person') : 2,
+              action: hasHeader ? firstRowLower.indexOf('action') : 3,
+              object: hasHeader ? firstRowLower.indexOf('object') : 4,
+            };
+            const startIdx = hasHeader ? 1 : 0;
+            let updated = 0;
+
+            for (let i = startIdx; i < parsed.length; i++) {
+              const cols = parsed[i];
+              const rawNum = idx.number >= 0 ? (cols[idx.number] || '').trim() : '';
+              if (!/^\d{1,2}$/.test(rawNum)) continue;
+              const num = rawNum.padStart(2, '0');
+              const target = dictionary.find(r => r.Number === num);
+              if (!target) continue;
+
+              if (idx.phonetics >= 0 && cols[idx.phonetics] !== undefined && cols[idx.phonetics].trim() !== '') {
+                target.Phonetics = cols[idx.phonetics].trim();
+              }
+              if (idx.person >= 0 && cols[idx.person] !== undefined) {
+                target.Person = cols[idx.person].trim();
+              }
+              if (idx.action >= 0 && cols[idx.action] !== undefined) {
+                target.Action = cols[idx.action].trim();
+              }
+              if (idx.object >= 0 && cols[idx.object] !== undefined) {
+                target.Object = cols[idx.object].trim();
+              }
+              updated++;
+            }
+
+            if (updated === 0) {
+              showToast('No matching 00 to 99 rows found in CSV.', 'error');
+              return;
+            }
+
+            saveDictionary();
+            renderTable(document.getElementById('table-search').value);
+            showToast(`Imported ${updated} entries from ${file.name}`, 'success');
+          } catch (err) {
+            showToast('Failed to parse CSV file.', 'error');
+          } finally {
+            csvFileInput.value = '';
+          }
+        };
+        reader.readAsText(file);
       });
 
       // Two-Click Reset Stats Confirmation
