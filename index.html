@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PAO trainer — 00–99 Major System Trainer</title>
+  <title>PAO trainer</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter & JetBrains Mono -->
@@ -39,6 +39,9 @@
     }
   </script>
   <style>
+    html {
+      scrollbar-gutter: stable;
+    }
     /* Refined Scrollbars */
     ::-webkit-scrollbar {
       width: 6px;
@@ -167,7 +170,7 @@
   <!-- =======================================================================
        VIEW 1: SPEED-DRILL ARENA
   ======================================================================= -->
-  <main id="view-train" class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col gap-5">
+  <main id="view-train" class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col gap-5">
 
     <!-- Mobile Telemetry Strip (visible below md breakpoint) -->
     <div class="flex md:hidden items-center justify-around bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl py-2 px-3 font-mono text-xs tabular-nums">
@@ -177,182 +180,199 @@
       <div><span class="text-zinc-400 font-sans mr-1">Left</span><span id="m-stat-rem" class="font-semibold">100</span></div>
     </div>
 
-    <!-- Precision Control Bar -->
-    <section class="bg-white dark:bg-zinc-900/70 border border-zinc-200/90 dark:border-zinc-800/90 rounded-2xl p-3.5 flex flex-col gap-3 shadow-sm dark:shadow-none">
-      <div class="flex flex-wrap items-center justify-between gap-2.5">
+    <div class="flex flex-col lg:flex-row items-start gap-5 w-full">
+      <!-- Left / Center: Flashcard Stage & Summary -->
+      <div class="flex-1 w-full min-w-0 flex flex-col gap-5">
+        <!-- Distraction-Free Centered Flashcard Stage -->
+        <section id="drill-arena" class="bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-6 sm:p-12 flex flex-col items-center justify-center relative shadow-sm dark:shadow-none min-h-[420px] transition-colors duration-150">
+          
+          <!-- Top Subtle Meta Line -->
+          <div class="w-full flex items-center justify-between text-[11px] font-mono text-zinc-400 dark:text-zinc-500">
+            <span id="arena-tag" class="tracking-wider uppercase">OBJECT · DECK</span>
+            <span id="last-split" class="tabular-nums">Last: —</span>
+          </div>
+
+          <!-- Stimulus Display -->
+          <div class="my-8 sm:my-10 flex flex-col items-center">
+            <div id="prompt-number" class="font-mono font-bold text-7xl sm:text-[6.5rem] leading-none tracking-tight text-zinc-900 dark:text-zinc-50 tabular-nums select-none animate-stimulus">
+              00
+            </div>
+            <!-- Subtle Phonetic Consonant Mapping Cue -->
+            <div id="prompt-phonetics" class="mt-3.5 h-5 flex items-center justify-center font-mono text-xs tracking-wide text-amber-600 dark:text-amber-400/90 opacity-0 transition-opacity duration-150">
+              s/z - s/z
+            </div>
+          </div>
+
+          <!-- Inline Feedback Banner (Mistakes / Skips) -->
+          <div id="feedback-banner" class="h-6 mb-2.5 flex items-center justify-center text-xs font-medium"></div>
+
+          <!-- Typing Input Box -->
+          <div class="w-full max-w-xs sm:max-w-sm">
+            <input
+              id="answer-input"
+              type="text"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
+              spellcheck="false"
+              placeholder="type word..."
+              class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 focus:border-zinc-900 dark:focus:border-zinc-400 rounded-xl px-4 py-3.5 text-center font-mono text-xl sm:text-2xl font-semibold text-zinc-900 dark:text-zinc-50 placeholder-zinc-400 dark:placeholder-zinc-600 focus:outline-none transition-colors"
+            />
+          </div>
+
+          <!-- Minimal Keyboard Hints & Action Controls -->
+          <div class="mt-7 flex flex-wrap items-center justify-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
+            <button id="btn-submit" class="px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/60 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 font-medium transition-colors">
+              Submit <kbd class="ml-1 px-1 py-0.5 text-[10px] font-mono bg-white dark:bg-zinc-900 rounded border border-zinc-200 dark:border-zinc-700 text-zinc-400">Enter</kbd>
+            </button>
+            <button id="btn-reveal" class="px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/60 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 font-medium transition-colors">
+              Peek / Skip <kbd class="ml-1 px-1 py-0.5 text-[10px] font-mono bg-white dark:bg-zinc-900 rounded border border-zinc-200 dark:border-zinc-700 text-zinc-400">Space</kbd>
+            </button>
+            <button id="btn-restart" class="px-3 py-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800/70 text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 font-medium transition-colors">
+              Restart
+            </button>
+          </div>
+        </section>
+
+        <!-- End-of-Deck Telemetry Summary -->
+        <section id="summary-panel" class="hidden bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 sm:p-8 flex flex-col gap-6 shadow-sm dark:shadow-none">
+          <div class="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-100 dark:border-zinc-800 pb-4">
+            <div>
+              <span class="text-[11px] font-mono uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Session Complete</span>
+              <h2 class="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 mt-0.5">Run Breakdown</h2>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="btn-drill-weak" class="px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 font-semibold text-xs transition-colors">
+                Drill Missed &amp; Slowest
+              </button>
+              <button id="btn-new-deck" class="px-3.5 py-2 rounded-lg bg-zinc-900 dark:bg-zinc-100 hover:bg-zinc-800 dark:hover:bg-zinc-200 text-zinc-50 dark:text-zinc-950 font-semibold text-xs transition-colors">
+                New Shuffle
+              </button>
+            </div>
+          </div>
+
+          <!-- 4 Core Metric Tiles -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono tabular-nums">
+            <div class="bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800/80 p-3.5 rounded-xl">
+              <div class="text-[11px] font-sans text-zinc-500">Tested</div>
+              <div id="sum-total" class="text-xl font-bold text-zinc-900 dark:text-zinc-50 mt-1">100</div>
+            </div>
+            <div class="bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800/80 p-3.5 rounded-xl">
+              <div class="text-[11px] font-sans text-zinc-500">First-Try Accuracy</div>
+              <div id="sum-acc" class="text-xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">94%</div>
+            </div>
+            <div class="bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800/80 p-3.5 rounded-xl">
+              <div class="text-[11px] font-sans text-zinc-500">Mean Latency</div>
+              <div id="sum-avg" class="text-xl font-bold text-amber-600 dark:text-amber-400 mt-1">840ms</div>
+            </div>
+            <div class="bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800/80 p-3.5 rounded-xl">
+              <div class="text-[11px] font-sans text-zinc-500">Fastest Reflex</div>
+              <div id="sum-best" class="text-xl font-bold text-zinc-900 dark:text-zinc-50 mt-1">410ms</div>
+            </div>
+          </div>
+
+          <!-- Missed & Slowest 5 Breakdown -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200/80 dark:border-zinc-800/80 rounded-xl p-4">
+              <h3 class="text-xs font-medium text-rose-600 dark:text-rose-400 mb-3">Missed / Revealed</h3>
+              <div id="sum-missed-list" class="flex flex-wrap gap-1.5 text-xs font-mono">
+                <span class="text-zinc-500 font-sans">Clean sweep, zero mistakes.</span>
+              </div>
+            </div>
+            <div class="bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200/80 dark:border-zinc-800/80 rounded-xl p-4">
+              <h3 class="text-xs font-medium text-amber-600 dark:text-amber-400 mb-3">Slowest 5 Bottlenecks</h3>
+              <div id="sum-slowest-list" class="flex flex-col gap-1.5 text-xs font-mono tabular-nums"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right-Hand Side Control Panel -->
+      <aside class="w-full lg:w-72 shrink-0 bg-white dark:bg-zinc-900/70 border border-zinc-200/90 dark:border-zinc-800/90 rounded-2xl p-4 flex flex-col gap-4 shadow-sm dark:shadow-none">
         
         <!-- Drill Mode Selector -->
-        <div class="flex items-center bg-zinc-100 dark:bg-zinc-950 p-0.5 rounded-lg border border-zinc-200/80 dark:border-zinc-800">
-          <button data-mode="deck" class="mode-btn px-2.5 py-1 rounded-md text-xs font-medium transition-all bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-50 shadow-sm">
-            Full Deck
-          </button>
-          <button data-mode="endless" class="mode-btn px-2.5 py-1 rounded-md text-xs font-medium transition-all text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200">
-            Endless
-          </button>
-          <button data-mode="weakness" class="mode-btn px-2.5 py-1 rounded-md text-xs font-medium transition-all text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200">
-            Adaptive Weakness
-          </button>
+        <div class="flex flex-col gap-1.5">
+          <span class="text-[10px] font-mono uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Mode</span>
+          <div class="grid grid-cols-3 bg-zinc-100 dark:bg-zinc-950 p-0.5 rounded-lg border border-zinc-200/80 dark:border-zinc-800">
+            <button data-mode="deck" class="mode-btn px-2 py-1.5 rounded-md text-xs font-medium transition-all bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-50 shadow-sm truncate">
+              Full Deck
+            </button>
+            <button data-mode="endless" class="mode-btn px-2 py-1.5 rounded-md text-xs font-medium transition-all text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 truncate">
+              Endless
+            </button>
+            <button data-mode="weakness" class="mode-btn px-2 py-1.5 rounded-md text-xs font-medium transition-all text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 truncate">
+              Weakness
+            </button>
+          </div>
         </div>
 
         <!-- PAO Column Selector -->
-        <div class="flex items-center bg-zinc-100 dark:bg-zinc-950 p-0.5 rounded-lg border border-zinc-200/80 dark:border-zinc-800" id="column-selector-group">
-          <button data-col="Object" class="col-btn px-2.5 py-1 rounded-md text-xs font-medium transition-all bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-50 shadow-sm">
-            Object
-          </button>
-          <button data-col="Person" class="col-btn px-2.5 py-1 rounded-md text-xs font-medium transition-all text-zinc-400 dark:text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300">
-            Person
-          </button>
-          <button data-col="Action" class="col-btn px-2.5 py-1 rounded-md text-xs font-medium transition-all text-zinc-400 dark:text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300">
-            Action
-          </button>
-        </div>
-
-        <!-- Toggles -->
-        <div class="flex items-center gap-3.5 text-xs text-zinc-600 dark:text-zinc-400">
-          <label class="flex items-center gap-1.5 cursor-pointer select-none hover:text-zinc-900 dark:hover:text-zinc-200 transition-colors">
-            <input type="checkbox" id="toggle-auto-advance" class="rounded border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-amber-500 focus:ring-0" checked />
-            <span>Auto-advance</span>
-          </label>
-          <label class="flex items-center gap-1.5 cursor-pointer select-none hover:text-zinc-900 dark:hover:text-zinc-200 transition-colors">
-            <input type="checkbox" id="toggle-phonetics" class="rounded border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-amber-500 focus:ring-0" />
-            <span>Phonetics <kbd class="ml-0.5 px-1 py-0.5 text-[10px] font-mono bg-zinc-100 dark:bg-zinc-800 rounded border border-zinc-200 dark:border-zinc-700 text-zinc-500">?</kbd></span>
-          </label>
-        </div>
-      </div>
-
-      <!-- Range Filter Presets + Custom From–To -->
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-zinc-100 dark:border-zinc-800/80">
-        <div class="flex items-center gap-1 overflow-x-auto pb-0.5" id="range-pills">
-          <button data-range="00-99" class="range-btn px-2 py-1 rounded-md text-[11px] font-mono transition-colors bg-zinc-900 dark:bg-zinc-100 text-zinc-50 dark:text-zinc-950 font-medium shrink-0">All (00–99)</button>
-          <button data-range="00-35" class="range-btn px-2 py-1 rounded-md text-[11px] font-mono transition-colors text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 shrink-0">Custom (00–35)</button>
-          <button data-range="36-99" class="range-btn px-2 py-1 rounded-md text-[11px] font-mono transition-colors text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 shrink-0">Defaults (36–99)</button>
-          <button data-range="00-09" class="range-btn px-2 py-1 rounded-md text-[11px] font-mono transition-colors text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 shrink-0">00s</button>
-          <button data-range="10-19" class="range-btn px-2 py-1 rounded-md text-[11px] font-mono transition-colors text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 shrink-0">10s</button>
-          <button data-range="20-29" class="range-btn px-2 py-1 rounded-md text-[11px] font-mono transition-colors text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 shrink-0">20s</button>
-          <button data-range="30-39" class="range-btn px-2 py-1 rounded-md text-[11px] font-mono transition-colors text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 shrink-0">30s</button>
-          <button data-range="40-49" class="range-btn px-2 py-1 rounded-md text-[11px] font-mono transition-colors text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 shrink-0">40s</button>
-          <button data-range="50-59" class="range-btn px-2 py-1 rounded-md text-[11px] font-mono transition-colors text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 shrink-0">50s</button>
-          <button data-range="60-69" class="range-btn px-2 py-1 rounded-md text-[11px] font-mono transition-colors text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 shrink-0">60s</button>
-          <button data-range="70-79" class="range-btn px-2 py-1 rounded-md text-[11px] font-mono transition-colors text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 shrink-0">70s</button>
-          <button data-range="80-89" class="range-btn px-2 py-1 rounded-md text-[11px] font-mono transition-colors text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 shrink-0">80s</button>
-          <button data-range="90-99" class="range-btn px-2 py-1 rounded-md text-[11px] font-mono transition-colors text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 shrink-0">90s</button>
-        </div>
-
-        <!-- Custom From–To -->
-        <div class="flex items-center gap-1.5 text-xs shrink-0">
-          <span class="text-zinc-400 dark:text-zinc-500 text-[11px]">Range</span>
-          <input id="range-from" type="number" min="0" max="99" value="0" class="w-11 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-md px-1.5 py-0.5 text-center font-mono text-xs tabular-nums text-zinc-900 dark:text-zinc-200 focus:outline-none focus:border-zinc-400 dark:focus:border-zinc-600" />
-          <span class="text-zinc-400 dark:text-zinc-600">–</span>
-          <input id="range-to" type="number" min="0" max="99" value="99" class="w-11 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-md px-1.5 py-0.5 text-center font-mono text-xs tabular-nums text-zinc-900 dark:text-zinc-200 focus:outline-none focus:border-zinc-400 dark:focus:border-zinc-600" />
-          <button id="btn-apply-range" class="px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 font-medium text-[11px] transition-colors">
-            Apply
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- Distraction-Free Centered Flashcard Stage -->
-    <section id="drill-arena" class="bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-6 sm:p-12 flex flex-col items-center justify-center relative shadow-sm dark:shadow-none min-h-[380px] transition-colors duration-150">
-      
-      <!-- Top Subtle Meta Line -->
-      <div class="w-full flex items-center justify-between text-[11px] font-mono text-zinc-400 dark:text-zinc-500">
-        <span id="arena-tag" class="tracking-wider uppercase">OBJECT · DECK</span>
-        <span id="last-split" class="tabular-nums">Last: —</span>
-      </div>
-
-      <!-- Stimulus Display -->
-      <div class="my-8 sm:my-10 flex flex-col items-center">
-        <div id="prompt-number" class="font-mono font-bold text-7xl sm:text-[6.5rem] leading-none tracking-tight text-zinc-900 dark:text-zinc-50 tabular-nums select-none animate-stimulus">
-          00
-        </div>
-        <!-- Subtle Phonetic Consonant Mapping Cue -->
-        <div id="prompt-phonetics" class="mt-3.5 h-5 flex items-center justify-center font-mono text-xs tracking-wide text-amber-600 dark:text-amber-400/90 opacity-0 transition-opacity duration-150">
-          s/z - s/z
-        </div>
-      </div>
-
-      <!-- Inline Feedback Banner (Mistakes / Skips) -->
-      <div id="feedback-banner" class="h-6 mb-2.5 flex items-center justify-center text-xs font-medium"></div>
-
-      <!-- Typing Input Box -->
-      <div class="w-full max-w-xs sm:max-w-sm">
-        <input
-          id="answer-input"
-          type="text"
-          autocomplete="off"
-          autocorrect="off"
-          autocapitalize="off"
-          spellcheck="false"
-          placeholder="type word..."
-          class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 focus:border-zinc-900 dark:focus:border-zinc-400 rounded-xl px-4 py-3.5 text-center font-mono text-xl sm:text-2xl font-semibold text-zinc-900 dark:text-zinc-50 placeholder-zinc-400 dark:placeholder-zinc-600 focus:outline-none transition-colors"
-        />
-      </div>
-
-      <!-- Minimal Keyboard Hints & Action Controls -->
-      <div class="mt-7 flex flex-wrap items-center justify-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
-        <button id="btn-submit" class="px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/60 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 font-medium transition-colors">
-          Submit <kbd class="ml-1 px-1 py-0.5 text-[10px] font-mono bg-white dark:bg-zinc-900 rounded border border-zinc-200 dark:border-zinc-700 text-zinc-400">Enter</kbd>
-        </button>
-        <button id="btn-reveal" class="px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/60 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 font-medium transition-colors">
-          Peek / Skip <kbd class="ml-1 px-1 py-0.5 text-[10px] font-mono bg-white dark:bg-zinc-900 rounded border border-zinc-200 dark:border-zinc-700 text-zinc-400">Space</kbd>
-        </button>
-        <button id="btn-restart" class="px-3 py-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800/70 text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 font-medium transition-colors">
-          Restart
-        </button>
-      </div>
-    </section>
-
-    <!-- End-of-Deck Telemetry Summary -->
-    <section id="summary-panel" class="hidden bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 sm:p-8 flex flex-col gap-6 shadow-sm dark:shadow-none">
-      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-100 dark:border-zinc-800 pb-4">
-        <div>
-          <span class="text-[11px] font-mono uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Session Complete</span>
-          <h2 class="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 mt-0.5">Run Breakdown</h2>
-        </div>
-        <div class="flex items-center gap-2">
-          <button id="btn-drill-weak" class="px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 font-semibold text-xs transition-colors">
-            Drill Missed &amp; Slowest
-          </button>
-          <button id="btn-new-deck" class="px-3.5 py-2 rounded-lg bg-zinc-900 dark:bg-zinc-100 hover:bg-zinc-800 dark:hover:bg-zinc-200 text-zinc-50 dark:text-zinc-950 font-semibold text-xs transition-colors">
-            New Shuffle
-          </button>
-        </div>
-      </div>
-
-      <!-- 4 Core Metric Tiles -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono tabular-nums">
-        <div class="bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800/80 p-3.5 rounded-xl">
-          <div class="text-[11px] font-sans text-zinc-500">Tested</div>
-          <div id="sum-total" class="text-xl font-bold text-zinc-900 dark:text-zinc-50 mt-1">100</div>
-        </div>
-        <div class="bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800/80 p-3.5 rounded-xl">
-          <div class="text-[11px] font-sans text-zinc-500">First-Try Accuracy</div>
-          <div id="sum-acc" class="text-xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">94%</div>
-        </div>
-        <div class="bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800/80 p-3.5 rounded-xl">
-          <div class="text-[11px] font-sans text-zinc-500">Mean Latency</div>
-          <div id="sum-avg" class="text-xl font-bold text-amber-600 dark:text-amber-400 mt-1">840ms</div>
-        </div>
-        <div class="bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800/80 p-3.5 rounded-xl">
-          <div class="text-[11px] font-sans text-zinc-500">Fastest Reflex</div>
-          <div id="sum-best" class="text-xl font-bold text-zinc-900 dark:text-zinc-50 mt-1">410ms</div>
-        </div>
-      </div>
-
-      <!-- Missed & Slowest 5 Breakdown -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200/80 dark:border-zinc-800/80 rounded-xl p-4">
-          <h3 class="text-xs font-medium text-rose-600 dark:text-rose-400 mb-3">Missed / Revealed</h3>
-          <div id="sum-missed-list" class="flex flex-wrap gap-1.5 text-xs font-mono">
-            <span class="text-zinc-500 font-sans">Clean sweep — zero mistakes.</span>
+        <div class="flex flex-col gap-1.5">
+          <span class="text-[10px] font-mono uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Category</span>
+          <div class="grid grid-cols-3 bg-zinc-100 dark:bg-zinc-950 p-0.5 rounded-lg border border-zinc-200/80 dark:border-zinc-800" id="column-selector-group">
+            <button data-col="Object" class="col-btn px-2 py-1.5 rounded-md text-xs font-medium transition-all bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-50 shadow-sm">
+              Object
+            </button>
+            <button data-col="Person" class="col-btn px-2 py-1.5 rounded-md text-xs font-medium transition-all text-zinc-400 dark:text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300">
+              Person
+            </button>
+            <button data-col="Action" class="col-btn px-2 py-1.5 rounded-md text-xs font-medium transition-all text-zinc-400 dark:text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300">
+              Action
+            </button>
           </div>
         </div>
-        <div class="bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200/80 dark:border-zinc-800/80 rounded-xl p-4">
-          <h3 class="text-xs font-medium text-amber-600 dark:text-amber-400 mb-3">Slowest 5 Bottlenecks</h3>
-          <div id="sum-slowest-list" class="flex flex-col gap-1.5 text-xs font-mono tabular-nums"></div>
+
+        <!-- Custom Toggle Switches -->
+        <div class="flex flex-col gap-2.5 pt-3 border-t border-zinc-100 dark:border-zinc-800/80 text-xs text-zinc-600 dark:text-zinc-400">
+          <label class="flex items-center justify-between cursor-pointer select-none hover:text-zinc-900 dark:hover:text-zinc-200 transition-colors">
+            <span>Auto-advance</span>
+            <div class="relative inline-flex items-center">
+              <input type="checkbox" id="toggle-auto-advance" class="sr-only peer" checked />
+              <div class="w-8 h-4.5 h-[18px] bg-zinc-200 dark:bg-zinc-800 rounded-full peer peer-checked:bg-zinc-900 dark:peer-checked:bg-amber-500 transition-colors"></div>
+              <div class="absolute left-[2px] top-[2px] w-3.5 h-3.5 bg-white dark:bg-zinc-300 peer-checked:bg-white dark:peer-checked:bg-zinc-950 rounded-full transition-transform peer-checked:translate-x-[14px] shadow-sm"></div>
+            </div>
+          </label>
+          <label class="flex items-center justify-between cursor-pointer select-none hover:text-zinc-900 dark:hover:text-zinc-200 transition-colors">
+            <span>Phonetics</span>
+            <div class="relative inline-flex items-center">
+              <input type="checkbox" id="toggle-phonetics" class="sr-only peer" />
+              <div class="w-8 h-[18px] bg-zinc-200 dark:bg-zinc-800 rounded-full peer peer-checked:bg-zinc-900 dark:peer-checked:bg-amber-500 transition-colors"></div>
+              <div class="absolute left-[2px] top-[2px] w-3.5 h-3.5 bg-white dark:bg-zinc-300 peer-checked:bg-white dark:peer-checked:bg-zinc-950 rounded-full transition-transform peer-checked:translate-x-[14px] shadow-sm"></div>
+            </div>
+          </label>
         </div>
-      </div>
-    </section>
+
+        <!-- Range Filter Presets + Custom From/To -->
+        <div class="flex flex-col gap-2.5 pt-3 border-t border-zinc-100 dark:border-zinc-800/80">
+          <span class="text-[10px] font-mono uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Range</span>
+          <div class="grid grid-cols-5 gap-1" id="range-pills">
+            <button data-range="00-99" class="range-btn col-span-5 px-2 py-1 rounded-md text-[11px] font-mono transition-colors bg-zinc-900 dark:bg-zinc-100 text-zinc-50 dark:text-zinc-950 font-medium text-center">All (00 to 99)</button>
+            <button data-range="00-09" class="range-btn px-1.5 py-1 rounded-md text-[11px] font-mono transition-colors text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-center">00s</button>
+            <button data-range="10-19" class="range-btn px-1.5 py-1 rounded-md text-[11px] font-mono transition-colors text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-center">10s</button>
+            <button data-range="20-29" class="range-btn px-1.5 py-1 rounded-md text-[11px] font-mono transition-colors text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-center">20s</button>
+            <button data-range="30-39" class="range-btn px-1.5 py-1 rounded-md text-[11px] font-mono transition-colors text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-center">30s</button>
+            <button data-range="40-49" class="range-btn px-1.5 py-1 rounded-md text-[11px] font-mono transition-colors text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-center">40s</button>
+            <button data-range="50-59" class="range-btn px-1.5 py-1 rounded-md text-[11px] font-mono transition-colors text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-center">50s</button>
+            <button data-range="60-69" class="range-btn px-1.5 py-1 rounded-md text-[11px] font-mono transition-colors text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-center">60s</button>
+            <button data-range="70-79" class="range-btn px-1.5 py-1 rounded-md text-[11px] font-mono transition-colors text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-center">70s</button>
+            <button data-range="80-89" class="range-btn px-1.5 py-1 rounded-md text-[11px] font-mono transition-colors text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-center">80s</button>
+            <button data-range="90-99" class="range-btn px-1.5 py-1 rounded-md text-[11px] font-mono transition-colors text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-center">90s</button>
+          </div>
+
+          <div class="flex items-center justify-between gap-1.5 text-xs pt-1">
+            <div class="flex items-center gap-1.5">
+              <input id="range-from" type="number" min="0" max="99" value="0" class="w-12 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-md px-1.5 py-1 text-center font-mono text-xs tabular-nums text-zinc-900 dark:text-zinc-200 focus:outline-none focus:border-zinc-400 dark:focus:border-zinc-600" />
+              <span class="text-zinc-400 dark:text-zinc-600 text-[11px]">to</span>
+              <input id="range-to" type="number" min="0" max="99" value="99" class="w-12 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-md px-1.5 py-1 text-center font-mono text-xs tabular-nums text-zinc-900 dark:text-zinc-200 focus:outline-none focus:border-zinc-400 dark:focus:border-zinc-600" />
+            </div>
+            <button id="btn-apply-range" class="px-3 py-1 rounded-md bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 font-medium text-[11px] transition-colors">
+              Apply
+            </button>
+          </div>
+        </div>
+
+      </aside>
+    </div>
 
   </main>
 
@@ -364,17 +384,17 @@
     <!-- Dictionary Toolbar -->
     <div class="bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm dark:shadow-none">
       <div>
-        <h2 class="text-sm font-semibold text-zinc-900 dark:text-zinc-50">00–99 PAO &amp; Object Dictionary</h2>
-        <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Edit any cell inline — changes persist automatically in your browser.</p>
+        <h2 class="text-sm font-semibold text-zinc-900 dark:text-zinc-50">00 to 99 PAO &amp; Object Dictionary</h2>
+        <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Edit any cell inline. Changes persist automatically in your browser.</p>
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
         <input id="table-search" type="text" placeholder="Filter # or word..." class="bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-lg px-3 py-1.5 text-xs text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:border-zinc-400 dark:focus:border-zinc-600 w-44 sm:w-52" />
         
-        <button id="btn-reset-stats" class="px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 text-xs font-medium transition-colors">
+        <button id="btn-reset-stats" class="w-[116px] text-center whitespace-nowrap py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 text-xs font-medium transition-colors">
           Reset Stats
         </button>
-        <button id="btn-reset-defaults" class="px-3 py-1.5 rounded-lg border border-rose-200 dark:border-rose-900/50 bg-rose-50 dark:bg-rose-950/30 hover:bg-rose-100 dark:hover:bg-rose-950/60 text-rose-600 dark:text-rose-400 text-xs font-medium transition-colors">
+        <button id="btn-reset-defaults" class="w-[116px] text-center whitespace-nowrap py-1.5 rounded-lg border border-rose-200 dark:border-rose-900/50 bg-rose-50 dark:bg-rose-950/30 hover:bg-rose-100 dark:hover:bg-rose-950/60 text-rose-600 dark:text-rose-400 text-xs font-medium transition-colors">
           Reset Defaults
         </button>
       </div>
@@ -405,7 +425,77 @@
 
   <script>
     // =========================================================================
-    // 1. BUILT-IN DEFAULT 00-99 DICTIONARY DATA (User's 00-35 + 36-99 defaults)
+    // =========================================================================
+    // SOUND EFFECTS ENGINE (modern.mp3 + Web Audio Win/Lose)
+    // =========================================================================
+    const SoundFX = (() => {
+      const clickAudio = new Audio('./modern.mp3');
+      clickAudio.preload = 'auto';
+      let audioCtx = null;
+
+      function getCtx() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playClick() {
+        try {
+          const clone = clickAudio.cloneNode();
+          clone.volume = 0.55;
+          clone.play().catch(() => {});
+        } catch (e) {}
+      }
+
+      function playTone(ctx, freq, startOffset, duration, type = 'sine', peakGain = 0.14) {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        const t = ctx.currentTime + startOffset;
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.exponentialRampToValueAtTime(peakGain, t + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + duration + 0.02);
+      }
+
+      function playWin(isDeckComplete = false) {
+        try {
+          const ctx = getCtx();
+          if (!ctx) return;
+          if (isDeckComplete) {
+            playTone(ctx, 523.25, 0, 0.18, 'triangle', 0.16);
+            playTone(ctx, 659.25, 0.09, 0.18, 'triangle', 0.16);
+            playTone(ctx, 783.99, 0.18, 0.22, 'triangle', 0.18);
+            playTone(ctx, 1046.5, 0.28, 0.36, 'sine', 0.2);
+          } else {
+            playTone(ctx, 587.33, 0, 0.11, 'sine', 0.13);
+            playTone(ctx, 880.0, 0.06, 0.16, 'sine', 0.14);
+          }
+        } catch (e) {}
+      }
+
+      function playLose() {
+        try {
+          const ctx = getCtx();
+          if (!ctx) return;
+          playTone(ctx, 240, 0, 0.14, 'triangle', 0.16);
+          playTone(ctx, 175, 0.09, 0.22, 'triangle', 0.15);
+        } catch (e) {}
+      }
+
+      return { playClick, playWin, playLose };
+    })();
+
+    // 1. BUILT-IN DEFAULT 00-99 DICTIONARY DATA
     // =========================================================================
     const DEFAULT_DICTIONARY = [
       { Number: "00", Person: "Zeus", Action: "seizes", Object: "sus", Phonetics: "s/z - s/z" },
@@ -784,6 +874,7 @@
       inputEl.classList.remove('!border-rose-500');
       inputEl.classList.add(isReflexFast ? '!border-amber-500' : '!border-emerald-500');
       flashArenaBorder(isReflexFast ? '!border-amber-500/60' : '!border-emerald-500/50');
+      SoundFX.playWin(false);
 
       const firstTry = !state.hadMistakeOnCurrent;
       if (firstTry) {
@@ -822,6 +913,7 @@
       void inputEl.offsetWidth;
       inputEl.classList.add('!border-rose-500', 'animate-shake');
       flashArenaBorder('!border-rose-500/50');
+      SoundFX.playLose();
 
       document.getElementById('prompt-phonetics').style.opacity = '1';
       document.getElementById('feedback-banner').innerHTML = `
@@ -839,6 +931,7 @@
 
       recordMetric(state.currentItem, elapsed, false);
       flashArenaBorder('!border-amber-500/50');
+      SoundFX.playLose();
       document.getElementById('prompt-phonetics').style.opacity = '1';
       document.getElementById('feedback-banner').innerHTML = `
         <span class="text-amber-600 dark:text-amber-400 font-mono">${state.currentItem.Number} = <strong class="text-zinc-900 dark:text-zinc-50">${state.currentItem[state.column]}</strong></span>
@@ -870,6 +963,7 @@
     function showSessionSummary() {
       state.currentItem = null;
       updateTelemetry();
+      SoundFX.playWin(true);
 
       document.getElementById('drill-arena').classList.add('hidden');
       const panel = document.getElementById('summary-panel');
@@ -890,7 +984,7 @@
       const missed = results.filter(r => !r.firstTry);
       const missedContainer = document.getElementById('sum-missed-list');
       if (missed.length === 0) {
-        missedContainer.innerHTML = `<span class="text-emerald-600 dark:text-emerald-400 font-sans">Clean sweep — zero mistakes.</span>`;
+        missedContainer.innerHTML = `<span class="text-emerald-600 dark:text-emerald-400 font-sans">Clean sweep, zero mistakes.</span>`;
       } else {
         missedContainer.innerHTML = missed.map(m => `
           <span class="px-2 py-1 rounded-md bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 text-rose-700 dark:text-rose-300">
@@ -920,10 +1014,9 @@
     // =========================================================================
     function updateColumnAvailability() {
       ['Object', 'Person', 'Action'].forEach(col => {
-        const count = dictionary.filter(r => (r[col] || '').trim().length > 0).length;
         const btn = document.querySelector(`.col-btn[data-col="${col}"]`);
         if (!btn) return;
-        btn.textContent = count > 0 && col !== 'Object' ? `${col} (${count})` : col;
+        btn.textContent = col;
       });
     }
 
@@ -983,6 +1076,14 @@
     document.addEventListener('DOMContentLoaded', () => {
       const answerInput = document.getElementById('answer-input');
 
+      // Global button click sound (modern.mp3) for all buttons except submit/reveal (which play win/lose)
+      document.addEventListener('click', (e) => {
+        const btn = e.target.closest('button');
+        if (btn && btn.id !== 'btn-submit' && btn.id !== 'btn-reveal') {
+          SoundFX.playClick();
+        }
+      });
+
       // Theme Toggle
       document.getElementById('btn-theme-toggle').addEventListener('click', toggleTheme);
 
@@ -1019,8 +1120,8 @@
       document.getElementById('btn-restart').addEventListener('click', () => startSession());
 
       // Mode Selector
-      const activePill = 'px-2.5 py-1 rounded-md text-xs font-medium transition-all bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-50 shadow-sm';
-      const inactivePill = 'px-2.5 py-1 rounded-md text-xs font-medium transition-all text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200';
+      const activePill = 'px-2 py-1.5 rounded-md text-xs font-medium transition-all bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-50 shadow-sm truncate';
+      const inactivePill = 'px-2 py-1.5 rounded-md text-xs font-medium transition-all text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 truncate';
 
       document.querySelectorAll('.mode-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -1048,13 +1149,17 @@
       });
 
       // Range Presets
-      const activeRangePill = 'range-btn px-2 py-1 rounded-md text-[11px] font-mono transition-colors bg-zinc-900 dark:bg-zinc-100 text-zinc-50 dark:text-zinc-950 font-medium shrink-0';
-      const inactiveRangePill = 'range-btn px-2 py-1 rounded-md text-[11px] font-mono transition-colors text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 shrink-0';
+      const activeRangePill = 'range-btn px-1.5 py-1 rounded-md text-[11px] font-mono transition-colors bg-zinc-900 dark:bg-zinc-100 text-zinc-50 dark:text-zinc-950 font-medium text-center';
+      const inactiveRangePill = 'range-btn px-1.5 py-1 rounded-md text-[11px] font-mono transition-colors text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-center';
 
       document.querySelectorAll('.range-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          document.querySelectorAll('.range-btn').forEach(b => b.className = inactiveRangePill);
-          btn.className = activeRangePill;
+          document.querySelectorAll('.range-btn').forEach(b => {
+            const isAll = b.dataset.range === '00-99';
+            b.className = isAll ? `${inactiveRangePill} col-span-5` : inactiveRangePill;
+          });
+          const isAll = btn.dataset.range === '00-99';
+          btn.className = isAll ? `${activeRangePill} col-span-5` : activeRangePill;
           const [minStr, maxStr] = btn.dataset.range.split('-');
           state.rangeMin = parseInt(minStr, 10);
           state.rangeMax = parseInt(maxStr, 10);
@@ -1064,7 +1169,7 @@
         });
       });
 
-      // Custom From–To Range
+      // Custom From-To Range
       document.getElementById('btn-apply-range').addEventListener('click', () => {
         let fromVal = parseInt(document.getElementById('range-from').value, 10);
         let toVal = parseInt(document.getElementById('range-to').value, 10);
@@ -1079,17 +1184,22 @@
         state.rangeMin = fromVal;
         state.rangeMax = toVal;
 
-        document.querySelectorAll('.range-btn').forEach(b => b.className = inactiveRangePill);
+        document.querySelectorAll('.range-btn').forEach(b => {
+          const isAll = b.dataset.range === '00-99';
+          b.className = isAll ? `${inactiveRangePill} col-span-5` : inactiveRangePill;
+        });
         startSession();
       });
 
       // Toggles
       document.getElementById('toggle-auto-advance').addEventListener('change', (e) => {
+        SoundFX.playClick();
         state.autoAdvance = e.target.checked;
         answerInput.focus();
       });
 
       document.getElementById('toggle-phonetics').addEventListener('change', (e) => {
+        SoundFX.playClick();
         state.showPhonetics = e.target.checked;
         document.getElementById('prompt-phonetics').style.opacity = state.showPhonetics ? '1' : '0';
         answerInput.focus();
