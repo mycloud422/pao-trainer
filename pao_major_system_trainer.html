@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PAOMAXX — 00–99 Major System Trainer</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            zinc: {
+              50: '#fafafa',
+              100: '#f4f4f5',
+              200: '#e4e4e7',
+              300: '#d4d4d8',
+              400: '#a1a1aa',
+              500: '#71717a',
+              600: '#52525b',
+              700: '#3f3f46',
+              800: '#27272a',
+              900: '#18181b',
+              950: '#09090b',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Refined Scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .dark ::-webkit-scrollbar-track {
+      background: #09090b;
+    }
+    .dark ::-webkit-scrollbar-thumb {
+      background: #27272a;
+      border-radius: 9999px;
+    }
+    .dark ::-webkit-scrollbar-thumb:hover {
+      background: #3f3f46;
+    }
+    html:not(.dark) ::-webkit-scrollbar-track {
+      background: #fafafa;
+    }
+    html:not(.dark) ::-webkit-scrollbar-thumb {
+      background: #d4d4d8;
+      border-radius: 9999px;
+    }
+
+    /* Hide number input spinners */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+
+    /* Subtle Tactile Animations */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      22% { transform: translateX(-6px); }
+      44% { transform: translateX(6px); }
+      66% { transform: translateX(-3px); }
+      88% { transform: translateX(3px); }
+    }
+    .animate-shake {
+      animation: shake 0.24s cubic-bezier(.36,.07,.19,.97) both;
+    }
+    @keyframes stimulusIn {
+      0% { transform: translateY(4px) scale(0.98); opacity: 0.4; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    .animate-stimulus {
+      animation: stimulusIn 0.14s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-50 font-sans min-h-screen flex flex-col antialiased selection:bg-amber-500/20 selection:text-amber-600 dark:selection:text-amber-300 transition-colors duration-200 overflow-x-hidden">
+
+  <!-- Minimalist Top Navigation & Telemetry Header -->
+  <header class="w-full border-b border-zinc-200/80 dark:border-zinc-800/80 bg-white/80 dark:bg-zinc-950/80 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
+      
+      <!-- Brand Mark -->
+      <div class="flex items-center gap-2.5 shrink-0">
+        <div class="w-7 h-7 rounded-md bg-zinc-900 dark:bg-zinc-100 text-zinc-50 dark:text-zinc-950 flex items-center justify-center font-mono font-bold text-xs tracking-tighter shadow-sm">
+          00
+        </div>
+        <div class="flex items-baseline gap-2">
+          <span class="text-sm font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">PAOMAXX</span>
+          <span class="hidden sm:inline text-[11px] font-mono text-zinc-400 dark:text-zinc-500">00–99</span>
+        </div>
+      </div>
+
+      <!-- Segmented View Switcher -->
+      <nav class="flex items-center bg-zinc-100 dark:bg-zinc-900 p-0.5 rounded-lg border border-zinc-200/80 dark:border-zinc-800">
+        <button id="nav-train" class="px-3 py-1 rounded-md text-xs font-medium transition-all bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-50 shadow-sm">
+          Speed Drill
+        </button>
+        <button id="nav-dict" class="px-3 py-1 rounded-md text-xs font-medium transition-all text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200">
+          Dictionary
+        </button>
+      </nav>
+
+      <!-- Right: Compact Telemetry & Theme Toggle -->
+      <div class="flex items-center gap-3 sm:gap-4">
+        <div class="hidden md:flex items-center gap-3.5 font-mono text-xs tabular-nums text-zinc-500 dark:text-zinc-400">
+          <div class="flex items-center gap-1.5" title="Current First-Try Streak">
+            <span class="text-[10px] font-sans uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Streak</span>
+            <span id="stat-streak" class="font-semibold text-emerald-600 dark:text-emerald-400">0</span>
+          </div>
+          <span class="text-zinc-300 dark:text-zinc-800">/</span>
+          <div class="flex items-center gap-1.5" title="Session First-Try Accuracy">
+            <span class="text-[10px] font-sans uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Acc</span>
+            <span id="stat-acc" class="font-semibold text-zinc-800 dark:text-zinc-200">—</span>
+          </div>
+          <span class="text-zinc-300 dark:text-zinc-800">/</span>
+          <div class="flex items-center gap-1.5" title="Mean Reaction Time">
+            <span class="text-[10px] font-sans uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Avg</span>
+            <span id="stat-avg" class="font-semibold text-amber-600 dark:text-amber-400">—</span>
+          </div>
+          <span class="text-zinc-300 dark:text-zinc-800">/</span>
+          <div class="flex items-center gap-1.5" title="Remaining Cards in Queue">
+            <span class="text-[10px] font-sans uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Left</span>
+            <span id="stat-rem" class="font-semibold text-zinc-800 dark:text-zinc-200">100</span>
+          </div>
+        </div>
+
+        <!-- Theme Switcher Button -->
+        <button id="btn-theme-toggle" aria-label="Toggle color theme" title="Switch Theme (Dark / Paper Light)" class="p-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:border-zinc-300 dark:hover:border-zinc-700 transition-colors">
+          <!-- Sun icon (shown in dark mode) -->
+          <svg id="icon-sun" class="w-4 h-4 hidden dark:block" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+          </svg>
+          <!-- Moon icon (shown in light mode) -->
+          <svg id="icon-moon" class="w-4 h-4 block dark:hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Subtle Toast Notification Stack -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- =======================================================================
+       VIEW 1: SPEED-DRILL ARENA
+  ======================================================================= -->
+  <main id="view-train" class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col gap-5">
+
+    <!-- Mobile Telemetry Strip (visible below md breakpoint) -->
+    <div class="flex md:hidden items-center justify-around bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-xl py-2 px-3 font-mono text-xs tabular-nums">
+      <div><span class="text-zinc-400 font-sans mr-1">Streak</span><span id="m-stat-streak" class="font-semibold text-emerald-600 dark:text-emerald-400">0</span></div>
+      <div><span class="text-zinc-400 font-sans mr-1">Acc</span><span id="m-stat-acc" class="font-semibold">—</span></div>
+      <div><span class="text-zinc-400 font-sans mr-1">Avg</span><span id="m-stat-avg" class="font-semibold text-amber-600 dark:text-amber-400">—</span></div>
+      <div><span class="text-zinc-400 font-sans mr-1">Left</span><span id="m-stat-rem" class="font-semibold">100</span></div>
+    </div>
+
+    <!-- Precision Control Bar -->
+    <section class="bg-white dark:bg-zinc-900/70 border border-zinc-200/90 dark:border-zinc-800/90 rounded-2xl p-3.5 flex flex-col gap-3 shadow-sm dark:shadow-none">
+      <div class="flex flex-wrap items-center justify-between gap-2.5">
+        
+        <!-- Drill Mode Selector -->
+        <div class="flex items-center bg-zinc-100 dark:bg-zinc-950 p-0.5 rounded-lg border border-zinc-200/80 dark:border-zinc-800">
+          <button data-mode="deck" class="mode-btn px-2.5 py-1 rounded-md text-xs font-medium transition-all bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-50 shadow-sm">
+            Full Deck
+          </button>
+          <button data-mode="endless" class="mode-btn px-2.5 py-1 rounded-md text-xs font-medium transition-all text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200">
+            Endless
+          </button>
+          <button data-mode="weakness" class="mode-btn px-2.5 py-1 rounded-md text-xs font-medium transition-all text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200">
+            Adaptive Weakness
+          </button>
+        </div>
+
+        <!-- PAO Column Selector -->
+        <div class="flex items-center bg-zinc-100 dark:bg-zinc-950 p-0.5 rounded-lg border border-zinc-200/80 dark:border-zinc-800" id="column-selector-group">
+          <button data-col="Object" class="col-btn px-2.5 py-1 rounded-md text-xs font-medium transition-all bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-50 shadow-sm">
+            Object
+          </button>
+          <button data-col="Person" class="col-btn px-2.5 py-1 rounded-md text-xs font-medium transition-all text-zinc-400 dark:text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300">
+            Person
+          </button>
+          <button data-col="Action" class="col-btn px-2.5 py-1 rounded-md text-xs font-medium transition-all text-zinc-400 dark:text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300">
+            Action
+          </button>
+        </div>
+
+        <!-- Toggles -->
+        <div class="flex items-center gap-3.5 text-xs text-zinc-600 dark:text-zinc-400">
+          <label class="flex items-center gap-1.5 cursor-pointer select-none hover:text-zinc-900 dark:hover:text-zinc-200 transition-colors">
+            <input type="checkbox" id="toggle-auto-advance" class="rounded border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-amber-500 focus:ring-0" checked />
+            <span>Auto-advance</span>
+          </label>
+          <label class="flex items-center gap-1.5 cursor-pointer select-none hover:text-zinc-900 dark:hover:text-zinc-200 transition-colors">
+            <input type="checkbox" id="toggle-phonetics" class="rounded border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-amber-500 focus:ring-0" />
+            <span>Phonetics <kbd class="ml-0.5 px-1 py-0.5 text-[10px] font-mono bg-zinc-100 dark:bg-zinc-800 rounded border border-zinc-200 dark:border-zinc-700 text-zinc-500">?</kbd></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Range Filter Presets + Custom From–To -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-zinc-100 dark:border-zinc-800/80">
+        <div class="flex items-center gap-1 overflow-x-auto pb-0.5" id="range-pills">
+          <button data-range="00-99" class="range-btn px-2 py-1 rounded-md text-[11px] font-mono transition-colors bg-zinc-900 dark:bg-zinc-100 text-zinc-50 dark:text-zinc-950 font-medium shrink-0">All (00–99)</button>
+          <button data-range="00-35" class="range-btn px-2 py-1 rounded-md text-[11px] font-mono transition-colors text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 shrink-0">Custom (00–35)</button>
+          <button data-range="36-99" class="range-btn px-2 py-1 rounded-md text-[11px] font-mono transition-colors text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 shrink-0">Defaults (36–99)</button>
+          <button data-range="00-09" class="range-btn px-2 py-1 rounded-md text-[11px] font-mono transition-colors text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 shrink-0">00s</button>
+          <button data-range="10-19" class="range-btn px-2 py-1 rounded-md text-[11px] font-mono transition-colors text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 shrink-0">10s</button>
+          <button data-range="20-29" class="range-btn px-2 py-1 rounded-md text-[11px] font-mono transition-colors text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 shrink-0">20s</button>
+          <button data-range="30-39" class="range-btn px-2 py-1 rounded-md text-[11px] font-mono transition-colors text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 shrink-0">30s</button>
+          <button data-range="40-49" class="range-btn px-2 py-1 rounded-md text-[11px] font-mono transition-colors text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 shrink-0">40s</button>
+          <button data-range="50-59" class="range-btn px-2 py-1 rounded-md text-[11px] font-mono transition-colors text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 shrink-0">50s</button>
+          <button data-range="60-69" class="range-btn px-2 py-1 rounded-md text-[11px] font-mono transition-colors text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 shrink-0">60s</button>
+          <button data-range="70-79" class="range-btn px-2 py-1 rounded-md text-[11px] font-mono transition-colors text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 shrink-0">70s</button>
+          <button data-range="80-89" class="range-btn px-2 py-1 rounded-md text-[11px] font-mono transition-colors text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 shrink-0">80s</button>
+          <button data-range="90-99" class="range-btn px-2 py-1 rounded-md text-[11px] font-mono transition-colors text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 shrink-0">90s</button>
+        </div>
+
+        <!-- Custom From–To -->
+        <div class="flex items-center gap-1.5 text-xs shrink-0">
+          <span class="text-zinc-400 dark:text-zinc-500 text-[11px]">Range</span>
+          <input id="range-from" type="number" min="0" max="99" value="0" class="w-11 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-md px-1.5 py-0.5 text-center font-mono text-xs tabular-nums text-zinc-900 dark:text-zinc-200 focus:outline-none focus:border-zinc-400 dark:focus:border-zinc-600" />
+          <span class="text-zinc-400 dark:text-zinc-600">–</span>
+          <input id="range-to" type="number" min="0" max="99" value="99" class="w-11 bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-md px-1.5 py-0.5 text-center font-mono text-xs tabular-nums text-zinc-900 dark:text-zinc-200 focus:outline-none focus:border-zinc-400 dark:focus:border-zinc-600" />
+          <button id="btn-apply-range" class="px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 font-medium text-[11px] transition-colors">
+            Apply
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Distraction-Free Centered Flashcard Stage -->
+    <section id="drill-arena" class="bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-6 sm:p-12 flex flex-col items-center justify-center relative shadow-sm dark:shadow-none min-h-[380px] transition-colors duration-150">
+      
+      <!-- Top Subtle Meta Line -->
+      <div class="w-full flex items-center justify-between text-[11px] font-mono text-zinc-400 dark:text-zinc-500">
+        <span id="arena-tag" class="tracking-wider uppercase">OBJECT · DECK</span>
+        <span id="last-split" class="tabular-nums">Last: —</span>
+      </div>
+
+      <!-- Stimulus Display -->
+      <div class="my-8 sm:my-10 flex flex-col items-center">
+        <div id="prompt-number" class="font-mono font-bold text-7xl sm:text-[6.5rem] leading-none tracking-tight text-zinc-900 dark:text-zinc-50 tabular-nums select-none animate-stimulus">
+          00
+        </div>
+        <!-- Subtle Phonetic Consonant Mapping Cue -->
+        <div id="prompt-phonetics" class="mt-3.5 h-5 flex items-center justify-center font-mono text-xs tracking-wide text-amber-600 dark:text-amber-400/90 opacity-0 transition-opacity duration-150">
+          s/z - s/z
+        </div>
+      </div>
+
+      <!-- Inline Feedback Banner (Mistakes / Skips) -->
+      <div id="feedback-banner" class="h-6 mb-2.5 flex items-center justify-center text-xs font-medium"></div>
+
+      <!-- Typing Input Box -->
+      <div class="w-full max-w-xs sm:max-w-sm">
+        <input
+          id="answer-input"
+          type="text"
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+          placeholder="type word..."
+          class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 focus:border-zinc-900 dark:focus:border-zinc-400 rounded-xl px-4 py-3.5 text-center font-mono text-xl sm:text-2xl font-semibold text-zinc-900 dark:text-zinc-50 placeholder-zinc-400 dark:placeholder-zinc-600 focus:outline-none transition-colors"
+        />
+      </div>
+
+      <!-- Minimal Keyboard Hints & Action Controls -->
+      <div class="mt-7 flex flex-wrap items-center justify-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
+        <button id="btn-submit" class="px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/60 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 font-medium transition-colors">
+          Submit <kbd class="ml-1 px-1 py-0.5 text-[10px] font-mono bg-white dark:bg-zinc-900 rounded border border-zinc-200 dark:border-zinc-700 text-zinc-400">Enter</kbd>
+        </button>
+        <button id="btn-reveal" class="px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/60 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 font-medium transition-colors">
+          Peek / Skip <kbd class="ml-1 px-1 py-0.5 text-[10px] font-mono bg-white dark:bg-zinc-900 rounded border border-zinc-200 dark:border-zinc-700 text-zinc-400">Space</kbd>
+        </button>
+        <button id="btn-restart" class="px-3 py-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800/70 text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 font-medium transition-colors">
+          Restart
+        </button>
+      </div>
+    </section>
+
+    <!-- End-of-Deck Telemetry Summary -->
+    <section id="summary-panel" class="hidden bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-6 sm:p-8 flex flex-col gap-6 shadow-sm dark:shadow-none">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-100 dark:border-zinc-800 pb-4">
+        <div>
+          <span class="text-[11px] font-mono uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Session Complete</span>
+          <h2 class="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50 mt-0.5">Run Breakdown</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-drill-weak" class="px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-zinc-950 font-semibold text-xs transition-colors">
+            Drill Missed &amp; Slowest
+          </button>
+          <button id="btn-new-deck" class="px-3.5 py-2 rounded-lg bg-zinc-900 dark:bg-zinc-100 hover:bg-zinc-800 dark:hover:bg-zinc-200 text-zinc-50 dark:text-zinc-950 font-semibold text-xs transition-colors">
+            New Shuffle
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 Core Metric Tiles -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono tabular-nums">
+        <div class="bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800/80 p-3.5 rounded-xl">
+          <div class="text-[11px] font-sans text-zinc-500">Tested</div>
+          <div id="sum-total" class="text-xl font-bold text-zinc-900 dark:text-zinc-50 mt-1">100</div>
+        </div>
+        <div class="bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800/80 p-3.5 rounded-xl">
+          <div class="text-[11px] font-sans text-zinc-500">First-Try Accuracy</div>
+          <div id="sum-acc" class="text-xl font-bold text-emerald-600 dark:text-emerald-400 mt-1">94%</div>
+        </div>
+        <div class="bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800/80 p-3.5 rounded-xl">
+          <div class="text-[11px] font-sans text-zinc-500">Mean Latency</div>
+          <div id="sum-avg" class="text-xl font-bold text-amber-600 dark:text-amber-400 mt-1">840ms</div>
+        </div>
+        <div class="bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800/80 p-3.5 rounded-xl">
+          <div class="text-[11px] font-sans text-zinc-500">Fastest Reflex</div>
+          <div id="sum-best" class="text-xl font-bold text-zinc-900 dark:text-zinc-50 mt-1">410ms</div>
+        </div>
+      </div>
+
+      <!-- Missed & Slowest 5 Breakdown -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200/80 dark:border-zinc-800/80 rounded-xl p-4">
+          <h3 class="text-xs font-medium text-rose-600 dark:text-rose-400 mb-3">Missed / Revealed</h3>
+          <div id="sum-missed-list" class="flex flex-wrap gap-1.5 text-xs font-mono">
+            <span class="text-zinc-500 font-sans">Clean sweep — zero mistakes.</span>
+          </div>
+        </div>
+        <div class="bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200/80 dark:border-zinc-800/80 rounded-xl p-4">
+          <h3 class="text-xs font-medium text-amber-600 dark:text-amber-400 mb-3">Slowest 5 Bottlenecks</h3>
+          <div id="sum-slowest-list" class="flex flex-col gap-1.5 text-xs font-mono tabular-nums"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- =======================================================================
+       VIEW 2: 00–99 DICTIONARY & PAO EDITOR
+  ======================================================================= -->
+  <section id="view-dict" class="hidden flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col gap-4">
+    
+    <!-- Dictionary Toolbar -->
+    <div class="bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm dark:shadow-none">
+      <div>
+        <h2 class="text-sm font-semibold text-zinc-900 dark:text-zinc-50">00–99 PAO &amp; Object Dictionary</h2>
+        <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Edit any cell inline — changes persist automatically in your browser.</p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <input id="table-search" type="text" placeholder="Filter # or word..." class="bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-lg px-3 py-1.5 text-xs text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none focus:border-zinc-400 dark:focus:border-zinc-600 w-44 sm:w-52" />
+        
+        <button id="btn-reset-stats" class="px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 text-xs font-medium transition-colors">
+          Reset Stats
+        </button>
+        <button id="btn-reset-defaults" class="px-3 py-1.5 rounded-lg border border-rose-200 dark:border-rose-900/50 bg-rose-50 dark:bg-rose-950/30 hover:bg-rose-100 dark:hover:bg-rose-950/60 text-rose-600 dark:text-rose-400 text-xs font-medium transition-colors">
+          Reset Defaults
+        </button>
+      </div>
+    </div>
+
+    <!-- Clean Searchable Table -->
+    <div class="bg-white dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 rounded-2xl overflow-hidden shadow-sm dark:shadow-none">
+      <div class="overflow-x-auto max-h-[68vh]">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead class="sticky top-0 bg-zinc-50/95 dark:bg-zinc-950/95 backdrop-blur z-10 border-b border-zinc-200 dark:border-zinc-800 text-zinc-500 dark:text-zinc-400 font-medium text-[11px] uppercase tracking-wider">
+            <tr>
+              <th class="py-3 px-3.5 w-14">#</th>
+              <th class="py-3 px-3 w-36">Phonetics</th>
+              <th class="py-3 px-3">Person</th>
+              <th class="py-3 px-3">Action</th>
+              <th class="py-3 px-3">Object</th>
+              <th class="py-3 px-3.5 w-24 text-right">Avg RT</th>
+              <th class="py-3 px-3.5 w-20 text-right">Acc</th>
+            </tr>
+          </thead>
+          <tbody id="dictionary-tbody" class="divide-y divide-zinc-100 dark:divide-zinc-800/70 font-mono tabular-nums">
+            <!-- Rendered by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    // =========================================================================
+    // 1. BUILT-IN DEFAULT 00-99 DICTIONARY DATA (User's 00-35 + 36-99 defaults)
+    // =========================================================================
+    const DEFAULT_DICTIONARY = [
+      { Number: "00", Person: "", Action: "", Object: "sus", Phonetics: "s/z - s/z" },
+      { Number: "01", Person: "", Action: "", Object: "set", Phonetics: "s/z - t/d" },
+      { Number: "02", Person: "", Action: "", Object: "sand", Phonetics: "s/z - n" },
+      { Number: "03", Person: "", Action: "", Object: "sum", Phonetics: "s/z - m" },
+      { Number: "04", Person: "", Action: "", Object: "surge", Phonetics: "s/z - r" },
+      { Number: "05", Person: "", Action: "", Object: "sole", Phonetics: "s/z - l" },
+      { Number: "06", Person: "", Action: "", Object: "sludge", Phonetics: "s/z - j/sh/ch" },
+      { Number: "07", Person: "", Action: "", Object: "slug", Phonetics: "s/z - k/g" },
+      { Number: "08", Person: "", Action: "", Object: "safe", Phonetics: "s/z - f/v" },
+      { Number: "09", Person: "", Action: "", Object: "sap", Phonetics: "s/z - p/b" },
+      { Number: "10", Person: "", Action: "", Object: "daze", Phonetics: "t/d - s/z" },
+      { Number: "11", Person: "", Action: "", Object: "tit", Phonetics: "t/d - t/d" },
+      { Number: "12", Person: "", Action: "", Object: "tun", Phonetics: "t/d - n" },
+      { Number: "13", Person: "", Action: "", Object: "dam", Phonetics: "t/d - m" },
+      { Number: "14", Person: "", Action: "", Object: "door", Phonetics: "t/d - r" },
+      { Number: "15", Person: "", Action: "", Object: "tool", Phonetics: "t/d - l" },
+      { Number: "16", Person: "", Action: "", Object: "dodge", Phonetics: "t/d - j/sh/ch" },
+      { Number: "17", Person: "", Action: "", Object: "duke", Phonetics: "t/d - k/g" },
+      { Number: "18", Person: "", Action: "", Object: "taffy", Phonetics: "t/d - f/v" },
+      { Number: "19", Person: "", Action: "", Object: "dab", Phonetics: "t/d - p/b" },
+      { Number: "20", Person: "", Action: "", Object: "nose", Phonetics: "n - s/z" },
+      { Number: "21", Person: "", Action: "", Object: "nod", Phonetics: "n - t/d" },
+      { Number: "22", Person: "", Action: "", Object: "nun", Phonetics: "n - n" },
+      { Number: "23", Person: "", Action: "", Object: "numb", Phonetics: "n - m" },
+      { Number: "24", Person: "", Action: "", Object: "north", Phonetics: "n - r" },
+      { Number: "25", Person: "", Action: "", Object: "null", Phonetics: "n - l" },
+      { Number: "26", Person: "", Action: "", Object: "nudge", Phonetics: "n - j/sh/ch" },
+      { Number: "27", Person: "", Action: "", Object: "nook", Phonetics: "n - k/g" },
+      { Number: "28", Person: "", Action: "", Object: "navy", Phonetics: "n - f/v" },
+      { Number: "29", Person: "", Action: "", Object: "nap", Phonetics: "n - p/b" },
+      { Number: "30", Person: "", Action: "", Object: "mess", Phonetics: "m - s/z" },
+      { Number: "31", Person: "", Action: "", Object: "mitts", Phonetics: "m - t/d" },
+      { Number: "32", Person: "", Action: "", Object: "men", Phonetics: "m - n" },
+      { Number: "33", Person: "", Action: "", Object: "moms", Phonetics: "m - m" },
+      { Number: "34", Person: "", Action: "", Object: "morgue", Phonetics: "m - r" },
+      { Number: "35", Person: "", Action: "", Object: "mill", Phonetics: "m - l" },
+      { Number: "36", Person: "", Action: "", Object: "match", Phonetics: "m - j/sh/ch" },
+      { Number: "37", Person: "", Action: "", Object: "mug", Phonetics: "m - k/g" },
+      { Number: "38", Person: "", Action: "", Object: "movie", Phonetics: "m - f/v" },
+      { Number: "39", Person: "", Action: "", Object: "mop", Phonetics: "m - p/b" },
+      { Number: "40", Person: "", Action: "", Object: "rose", Phonetics: "r - s/z" },
+      { Number: "41", Person: "", Action: "", Object: "rat", Phonetics: "r - t/d" },
+      { Number: "42", Person: "", Action: "", Object: "rain", Phonetics: "r - n" },
+      { Number: "43", Person: "", Action: "", Object: "ram", Phonetics: "r - m" },
+      { Number: "44", Person: "", Action: "", Object: "roar", Phonetics: "r - r" },
+      { Number: "45", Person: "", Action: "", Object: "rail", Phonetics: "r - l" },
+      { Number: "46", Person: "", Action: "", Object: "roach", Phonetics: "r - j/sh/ch" },
+      { Number: "47", Person: "", Action: "", Object: "rock", Phonetics: "r - k/g" },
+      { Number: "48", Person: "", Action: "", Object: "roof", Phonetics: "r - f/v" },
+      { Number: "49", Person: "", Action: "", Object: "rope", Phonetics: "r - p/b" },
+      { Number: "50", Person: "", Action: "", Object: "lasso", Phonetics: "l - s/z" },
+      { Number: "51", Person: "", Action: "", Object: "lute", Phonetics: "l - t/d" },
+      { Number: "52", Person: "", Action: "", Object: "lion", Phonetics: "l - n" },
+      { Number: "53", Person: "", Action: "", Object: "lime", Phonetics: "l - m" },
+      { Number: "54", Person: "", Action: "", Object: "lure", Phonetics: "l - r" },
+      { Number: "55", Person: "", Action: "", Object: "lily", Phonetics: "l - l" },
+      { Number: "56", Person: "", Action: "", Object: "leash", Phonetics: "l - j/sh/ch" },
+      { Number: "57", Person: "", Action: "", Object: "lock", Phonetics: "l - k/g" },
+      { Number: "58", Person: "", Action: "", Object: "leaf", Phonetics: "l - f/v" },
+      { Number: "59", Person: "", Action: "", Object: "lip", Phonetics: "l - p/b" },
+      { Number: "60", Person: "", Action: "", Object: "cheese", Phonetics: "j/sh/ch - s/z" },
+      { Number: "61", Person: "", Action: "", Object: "jet", Phonetics: "j/sh/ch - t/d" },
+      { Number: "62", Person: "", Action: "", Object: "chain", Phonetics: "j/sh/ch - n" },
+      { Number: "63", Person: "", Action: "", Object: "jam", Phonetics: "j/sh/ch - m" },
+      { Number: "64", Person: "", Action: "", Object: "chair", Phonetics: "j/sh/ch - r" },
+      { Number: "65", Person: "", Action: "", Object: "jail", Phonetics: "j/sh/ch - l" },
+      { Number: "66", Person: "", Action: "", Object: "judge", Phonetics: "j/sh/ch - j/sh/ch" },
+      { Number: "67", Person: "", Action: "", Object: "chalk", Phonetics: "j/sh/ch - k/g" },
+      { Number: "68", Person: "", Action: "", Object: "chef", Phonetics: "j/sh/ch - f/v" },
+      { Number: "69", Person: "", Action: "", Object: "ship", Phonetics: "j/sh/ch - p/b" },
+      { Number: "70", Person: "", Action: "", Object: "case", Phonetics: "k/g - s/z" },
+      { Number: "71", Person: "", Action: "", Object: "cat", Phonetics: "k/g - t/d" },
+      { Number: "72", Person: "", Action: "", Object: "can", Phonetics: "k/g - n" },
+      { Number: "73", Person: "", Action: "", Object: "comb", Phonetics: "k/g - m" },
+      { Number: "74", Person: "", Action: "", Object: "car", Phonetics: "k/g - r" },
+      { Number: "75", Person: "", Action: "", Object: "coal", Phonetics: "k/g - l" },
+      { Number: "76", Person: "", Action: "", Object: "cage", Phonetics: "k/g - j/sh/ch" },
+      { Number: "77", Person: "", Action: "", Object: "cake", Phonetics: "k/g - k/g" },
+      { Number: "78", Person: "", Action: "", Object: "cuff", Phonetics: "k/g - f/v" },
+      { Number: "79", Person: "", Action: "", Object: "cup", Phonetics: "k/g - p/b" },
+      { Number: "80", Person: "", Action: "", Object: "vase", Phonetics: "f/v - s/z" },
+      { Number: "81", Person: "", Action: "", Object: "foot", Phonetics: "f/v - t/d" },
+      { Number: "82", Person: "", Action: "", Object: "fan", Phonetics: "f/v - n" },
+      { Number: "83", Person: "", Action: "", Object: "foam", Phonetics: "f/v - m" },
+      { Number: "84", Person: "", Action: "", Object: "fire", Phonetics: "f/v - r" },
+      { Number: "85", Person: "", Action: "", Object: "file", Phonetics: "f/v - l" },
+      { Number: "86", Person: "", Action: "", Object: "fish", Phonetics: "f/v - j/sh/ch" },
+      { Number: "87", Person: "", Action: "", Object: "fig", Phonetics: "f/v - k/g" },
+      { Number: "88", Person: "", Action: "", Object: "fife", Phonetics: "f/v - f/v" },
+      { Number: "89", Person: "", Action: "", Object: "fob", Phonetics: "f/v - p/b" },
+      { Number: "90", Person: "", Action: "", Object: "bus", Phonetics: "p/b - s/z" },
+      { Number: "91", Person: "", Action: "", Object: "bat", Phonetics: "p/b - t/d" },
+      { Number: "92", Person: "", Action: "", Object: "pan", Phonetics: "p/b - n" },
+      { Number: "93", Person: "", Action: "", Object: "bomb", Phonetics: "p/b - m" },
+      { Number: "94", Person: "", Action: "", Object: "bear", Phonetics: "p/b - r" },
+      { Number: "95", Person: "", Action: "", Object: "bell", Phonetics: "p/b - l" },
+      { Number: "96", Person: "", Action: "", Object: "badge", Phonetics: "p/b - j/sh/ch" },
+      { Number: "97", Person: "", Action: "", Object: "book", Phonetics: "p/b - k/g" },
+      { Number: "98", Person: "", Action: "", Object: "beef", Phonetics: "p/b - f/v" },
+      { Number: "99", Person: "", Action: "", Object: "pipe", Phonetics: "p/b - p/b" }
+    ];
+
+    const STORAGE_KEY = 'paomaxx_dictionary_v2';
+    const STATS_KEY = 'paomaxx_weakness_stats_v2';
+    const THEME_KEY = 'paomaxx_theme_v1';
+
+    // =========================================================================
+    // 2. APPLICATION STATE & THEME INITIALIZATION
+    // =========================================================================
+    let dictionary = loadDictionary();
+    let itemStats = loadItemStats();
+
+    let state = {
+      activeView: 'train',   // 'train' | 'dict'
+      mode: 'deck',          // 'deck' | 'endless' | 'weakness'
+      column: 'Object',      // 'Object' | 'Person' | 'Action'
+      rangeMin: 0,
+      rangeMax: 99,
+      autoAdvance: true,
+      showPhonetics: false,
+      queue: [],
+      currentItem: null,
+      cardStartTime: 0,
+      hadMistakeOnCurrent: false,
+      streak: 0,
+      sessionResults: []
+    };
+
+    function initTheme() {
+      const savedTheme = localStorage.getItem(THEME_KEY);
+      if (savedTheme === 'light') {
+        document.documentElement.classList.remove('dark');
+      } else {
+        document.documentElement.classList.add('dark');
+      }
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light');
+    }
+
+    initTheme();
+
+    // =========================================================================
+    // 3. PERSISTENCE & HELPERS
+    // =========================================================================
+    function loadDictionary() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed) && parsed.length === 100) return parsed;
+        }
+      } catch (e) {
+        console.warn('Failed to parse saved dictionary:', e);
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_DICTIONARY));
+    }
+
+    function saveDictionary() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(dictionary));
+        updateColumnAvailability();
+      } catch (e) {
+        showToast('Unable to save changes to local storage.', 'error');
+      }
+    }
+
+    function loadItemStats() {
+      try {
+        const saved = localStorage.getItem(STATS_KEY);
+        return saved ? JSON.parse(saved) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveItemStats() {
+      try {
+        localStorage.setItem(STATS_KEY, JSON.stringify(itemStats));
+      } catch (e) {}
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const styles = type === 'error'
+        ? 'bg-rose-50 dark:bg-rose-950/90 border-rose-200 dark:border-rose-800/80 text-rose-700 dark:text-rose-200'
+        : type === 'success'
+        ? 'bg-emerald-50 dark:bg-emerald-950/90 border-emerald-200 dark:border-emerald-800/80 text-emerald-700 dark:text-emerald-200'
+        : 'bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-800 dark:text-zinc-200';
+      el.className = `px-3.5 py-2 rounded-lg border text-xs font-medium shadow-md backdrop-blur transition-all duration-200 ${styles}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 200);
+      }, 2800);
+    }
+
+    // =========================================================================
+    // 4. VIEW SWITCHING & SPEED DRILL ENGINE
+    // =========================================================================
+    function switchView(viewName) {
+      state.activeView = viewName;
+      const trainView = document.getElementById('view-train');
+      const dictView = document.getElementById('view-dict');
+      const navTrain = document.getElementById('nav-train');
+      const navDict = document.getElementById('nav-dict');
+
+      const activeTabClass = 'px-3 py-1 rounded-md text-xs font-medium transition-all bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-50 shadow-sm';
+      const inactiveTabClass = 'px-3 py-1 rounded-md text-xs font-medium transition-all text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200';
+
+      if (viewName === 'train') {
+        trainView.classList.remove('hidden');
+        dictView.classList.add('hidden');
+        navTrain.className = activeTabClass;
+        navDict.className = inactiveTabClass;
+        startSession();
+      } else {
+        trainView.classList.add('hidden');
+        dictView.classList.remove('hidden');
+        navDict.className = activeTabClass;
+        navTrain.className = inactiveTabClass;
+        renderTable(document.getElementById('table-search').value);
+      }
+    }
+
+    function getFilteredPool() {
+      return dictionary.filter(row => {
+        const num = parseInt(row.Number, 10);
+        const targetWord = (row[state.column] || '').trim();
+        return num >= state.rangeMin && num <= state.rangeMax && targetWord.length > 0;
+      });
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startSession(customSubset = null) {
+      const pool = customSubset || getFilteredPool();
+
+      if (pool.length === 0) {
+        const minStr = String(state.rangeMin).padStart(2, '0');
+        const maxStr = String(state.rangeMax).padStart(2, '0');
+        showToast(`No entries in "${state.column}" for range ${minStr}–${maxStr}.`, 'error');
+        return;
+      }
+
+      document.getElementById('summary-panel').classList.add('hidden');
+      document.getElementById('drill-arena').classList.remove('hidden');
+
+      state.sessionResults = [];
+      state.streak = 0;
+
+      if (state.mode === 'deck') {
+        state.queue = shuffleArray(pool);
+      } else {
+        state.queue = [...pool];
+      }
+
+      updateTelemetry();
+      nextCard();
+    }
+
+    function pickWeightedWeakItem(pool) {
+      const weights = pool.map(item => {
+        if (pool.length > 1 && state.currentItem && item.Number === state.currentItem.Number) {
+          return 0.05;
+        }
+        const st = itemStats[item.Number] || { misses: 0, avgMs: 1000 };
+        let w = 1 + (st.misses * 3);
+        if (st.avgMs > 1100) {
+          w += Math.min(6, (st.avgMs - 1100) / 350);
+        }
+        return w;
+      });
+
+      const totalWeight = weights.reduce((a, b) => a + b, 0);
+      let r = Math.random() * totalWeight;
+      for (let i = 0; i < pool.length; i++) {
+        r -= weights[i];
+        if (r <= 0) return pool[i];
+      }
+      return pool[0];
+    }
+
+    function nextCard() {
+      const inputEl = document.getElementById('answer-input');
+      const feedbackEl = document.getElementById('feedback-banner');
+      const numEl = document.getElementById('prompt-number');
+      const phonEl = document.getElementById('prompt-phonetics');
+
+      feedbackEl.innerHTML = '';
+      inputEl.value = '';
+      inputEl.classList.remove('!border-rose-500', '!border-emerald-500', '!border-amber-500', 'animate-shake');
+      state.hadMistakeOnCurrent = false;
+
+      if (state.mode === 'deck') {
+        if (state.queue.length === 0) {
+          showSessionSummary();
+          return;
+        }
+        state.currentItem = state.queue.shift();
+      } else if (state.mode === 'endless') {
+        const pool = getFilteredPool();
+        if (pool.length === 0) return;
+        let candidate = pool[Math.floor(Math.random() * pool.length)];
+        if (pool.length > 1 && state.currentItem && candidate.Number === state.currentItem.Number) {
+          candidate = pool[(pool.indexOf(candidate) + 1) % pool.length];
+        }
+        state.currentItem = candidate;
+      } else {
+        const pool = getFilteredPool();
+        if (pool.length === 0) return;
+        state.currentItem = pickWeightedWeakItem(pool);
+      }
+
+      numEl.classList.remove('animate-stimulus');
+      void numEl.offsetWidth;
+      numEl.textContent = state.currentItem.Number;
+      numEl.classList.add('animate-stimulus');
+
+      phonEl.textContent = state.currentItem.Phonetics || '';
+      phonEl.style.opacity = state.showPhonetics ? '1' : '0';
+
+      const modeLabel = state.mode === 'deck' ? 'DECK' : state.mode === 'endless' ? 'ENDLESS' : 'WEAKNESS';
+      document.getElementById('arena-tag').textContent = `${state.column.toUpperCase()} · ${modeLabel}`;
+      updateTelemetry();
+
+      state.cardStartTime = performance.now();
+      inputEl.focus();
+    }
+
+    function recordMetric(item, ms, firstTry) {
+      const roundedMs = Math.round(ms);
+      state.sessionResults.push({
+        Number: item.Number,
+        word: item[state.column],
+        Phonetics: item.Phonetics,
+        ms: roundedMs,
+        firstTry
+      });
+
+      const prev = itemStats[item.Number] || { attempts: 0, hits: 0, misses: 0, avgMs: 0 };
+      const attempts = prev.attempts + 1;
+      const hits = prev.hits + (firstTry ? 1 : 0);
+      const misses = firstTry ? Math.max(0, prev.misses - 0.5) : prev.misses + 1;
+      const avgMs = prev.avgMs > 0 ? Math.round((prev.avgMs * 0.65) + (roundedMs * 0.35)) : roundedMs;
+
+      itemStats[item.Number] = { attempts, hits, misses, avgMs };
+      saveItemStats();
+    }
+
+    function flashArenaBorder(borderClass) {
+      const arena = document.getElementById('drill-arena');
+      arena.classList.add(borderClass);
+      setTimeout(() => arena.classList.remove(borderClass), 200);
+    }
+
+    function handleCorrectAnswer() {
+      const elapsed = performance.now() - state.cardStartTime;
+      const roundedMs = Math.round(elapsed);
+      const inputEl = document.getElementById('answer-input');
+      const isReflexFast = roundedMs < 650;
+
+      inputEl.classList.remove('!border-rose-500');
+      inputEl.classList.add(isReflexFast ? '!border-amber-500' : '!border-emerald-500');
+      flashArenaBorder(isReflexFast ? '!border-amber-500/60' : '!border-emerald-500/50');
+
+      const firstTry = !state.hadMistakeOnCurrent;
+      if (firstTry) {
+        state.streak++;
+      } else {
+        state.streak = 0;
+      }
+
+      recordMetric(state.currentItem, elapsed, firstTry);
+      const speedColor = isReflexFast ? 'text-amber-600 dark:text-amber-400' : 'text-emerald-600 dark:text-emerald-400';
+      document.getElementById('last-split').innerHTML = `Last: <span class="${speedColor} font-medium">${state.currentItem.Number} → ${state.currentItem[state.column]} (${roundedMs}ms)</span>`;
+
+      setTimeout(() => {
+        nextCard();
+      }, 85);
+    }
+
+    function checkSubmission(isAutoCheck = false) {
+      if (!state.currentItem) return;
+      const inputEl = document.getElementById('answer-input');
+      const typed = inputEl.value.trim().toLowerCase();
+      const target = (state.currentItem[state.column] || '').trim().toLowerCase();
+
+      if (!typed) return;
+
+      if (typed === target) {
+        handleCorrectAnswer();
+        return;
+      }
+
+      if (isAutoCheck) return;
+
+      state.hadMistakeOnCurrent = true;
+      state.streak = 0;
+      inputEl.classList.remove('animate-shake', '!border-emerald-500', '!border-amber-500');
+      void inputEl.offsetWidth;
+      inputEl.classList.add('!border-rose-500', 'animate-shake');
+      flashArenaBorder('!border-rose-500/50');
+
+      document.getElementById('prompt-phonetics').style.opacity = '1';
+      document.getElementById('feedback-banner').innerHTML = `
+        <span class="text-rose-600 dark:text-rose-400">Type <strong class="font-mono underline text-zinc-900 dark:text-zinc-50">${state.currentItem[state.column]}</strong> to continue</span>
+      `;
+      inputEl.select();
+      updateTelemetry();
+    }
+
+    function revealAndSkip() {
+      if (!state.currentItem) return;
+      const elapsed = performance.now() - state.cardStartTime;
+      state.hadMistakeOnCurrent = true;
+      state.streak = 0;
+
+      recordMetric(state.currentItem, elapsed, false);
+      flashArenaBorder('!border-amber-500/50');
+      document.getElementById('prompt-phonetics').style.opacity = '1';
+      document.getElementById('feedback-banner').innerHTML = `
+        <span class="text-amber-600 dark:text-amber-400 font-mono">${state.currentItem.Number} = <strong class="text-zinc-900 dark:text-zinc-50">${state.currentItem[state.column]}</strong></span>
+      `;
+      document.getElementById('last-split').innerHTML = `Skipped: <span class="text-amber-600 dark:text-amber-400">${state.currentItem.Number} (${state.currentItem[state.column]})</span>`;
+
+      setTimeout(() => {
+        nextCard();
+      }, 650);
+    }
+
+    function updateTelemetry() {
+      const total = state.sessionResults.length;
+      const accStr = total === 0 ? '—' : `${Math.round((state.sessionResults.filter(r => r.firstTry).length / total) * 100)}%`;
+      const avgStr = total === 0 ? '—' : `${Math.round(state.sessionResults.reduce((sum, r) => sum + r.ms, 0) / total)}ms`;
+      const remStr = state.mode === 'deck' ? String(state.queue.length + (state.currentItem ? 1 : 0)) : '∞';
+
+      document.getElementById('stat-streak').textContent = state.streak;
+      document.getElementById('stat-acc').textContent = accStr;
+      document.getElementById('stat-avg').textContent = avgStr;
+      document.getElementById('stat-rem').textContent = remStr;
+
+      document.getElementById('m-stat-streak').textContent = state.streak;
+      document.getElementById('m-stat-acc').textContent = accStr;
+      document.getElementById('m-stat-avg').textContent = avgStr;
+      document.getElementById('m-stat-rem').textContent = remStr;
+    }
+
+    function showSessionSummary() {
+      state.currentItem = null;
+      updateTelemetry();
+
+      document.getElementById('drill-arena').classList.add('hidden');
+      const panel = document.getElementById('summary-panel');
+      panel.classList.remove('hidden');
+
+      const results = state.sessionResults;
+      const total = results.length;
+      const firstTryCount = results.filter(r => r.firstTry).length;
+      const acc = total ? Math.round((firstTryCount / total) * 100) : 0;
+      const avgMs = total ? Math.round(results.reduce((s, r) => s + r.ms, 0) / total) : 0;
+      const bestMs = total ? Math.min(...results.map(r => r.ms)) : 0;
+
+      document.getElementById('sum-total').textContent = total;
+      document.getElementById('sum-acc').textContent = `${acc}%`;
+      document.getElementById('sum-avg').textContent = `${avgMs}ms`;
+      document.getElementById('sum-best').textContent = `${bestMs}ms`;
+
+      const missed = results.filter(r => !r.firstTry);
+      const missedContainer = document.getElementById('sum-missed-list');
+      if (missed.length === 0) {
+        missedContainer.innerHTML = `<span class="text-emerald-600 dark:text-emerald-400 font-sans">Clean sweep — zero mistakes.</span>`;
+      } else {
+        missedContainer.innerHTML = missed.map(m => `
+          <span class="px-2 py-1 rounded-md bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/60 text-rose-700 dark:text-rose-300">
+            <strong>${m.Number}</strong>: ${m.word}
+          </span>
+        `).join('');
+      }
+
+      const slowest = [...results].sort((a, b) => b.ms - a.ms).slice(0, 5);
+      const slowestContainer = document.getElementById('sum-slowest-list');
+      slowestContainer.innerHTML = slowest.map((s, idx) => `
+        <div class="flex items-center justify-between px-3 py-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800">
+          <span><span class="text-zinc-400 dark:text-zinc-500 mr-2">#${idx + 1}</span><strong class="text-zinc-900 dark:text-zinc-100">${s.Number}</strong> → <span class="text-zinc-600 dark:text-zinc-300">${s.word}</span></span>
+          <span class="text-amber-600 dark:text-amber-400 font-medium">${s.ms}ms</span>
+        </div>
+      `).join('');
+
+      const weakNums = new Set([
+        ...missed.map(m => m.Number),
+        ...slowest.map(s => s.Number)
+      ]);
+      panel.dataset.weakNumbers = JSON.stringify([...weakNums]);
+    }
+
+    // =========================================================================
+    // 5. DICTIONARY TABLE & COLUMN AVAILABILITY
+    // =========================================================================
+    function updateColumnAvailability() {
+      ['Object', 'Person', 'Action'].forEach(col => {
+        const count = dictionary.filter(r => (r[col] || '').trim().length > 0).length;
+        const btn = document.querySelector(`.col-btn[data-col="${col}"]`);
+        if (!btn) return;
+        btn.textContent = count > 0 && col !== 'Object' ? `${col} (${count})` : col;
+      });
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function renderTable(filterText = '') {
+      const tbody = document.getElementById('dictionary-tbody');
+      const query = filterText.trim().toLowerCase();
+
+      const filtered = dictionary.filter(row => {
+        if (!query) return true;
+        return (
+          row.Number.includes(query) ||
+          (row.Person || '').toLowerCase().includes(query) ||
+          (row.Action || '').toLowerCase().includes(query) ||
+          (row.Object || '').toLowerCase().includes(query) ||
+          (row.Phonetics || '').toLowerCase().includes(query)
+        );
+      });
+
+      tbody.innerHTML = filtered.map(row => {
+        const st = itemStats[row.Number];
+        const avgRtStr = st && st.avgMs > 0 ? `${st.avgMs}ms` : '—';
+        const accStr = st && st.attempts > 0 ? `${Math.round((st.hits / st.attempts) * 100)}%` : '—';
+        const rtColor = st && st.avgMs > 0
+          ? (st.avgMs < 650 ? 'text-emerald-600 dark:text-emerald-400' : st.avgMs > 1300 ? 'text-amber-600 dark:text-amber-400' : 'text-zinc-700 dark:text-zinc-300')
+          : 'text-zinc-300 dark:text-zinc-700';
+
+        return `
+          <tr class="hover:bg-zinc-50/90 dark:hover:bg-zinc-800/40 transition-colors">
+            <td class="py-2 px-3.5 font-semibold text-zinc-900 dark:text-zinc-200">${row.Number}</td>
+            <td class="py-2 px-3 text-zinc-400 dark:text-zinc-500 text-[11px]">${escapeHtml(row.Phonetics || '')}</td>
+            <td class="py-1.5 px-2">
+              <input data-num="${row.Number}" data-field="Person" value="${escapeHtml(row.Person || '')}" placeholder="—"
+                class="table-cell-input w-full bg-transparent hover:bg-zinc-100/70 dark:hover:bg-zinc-800/60 focus:bg-white dark:focus:bg-zinc-950 border border-transparent focus:border-zinc-300 dark:focus:border-zinc-700 rounded-md px-2.5 py-1 text-zinc-800 dark:text-zinc-200 placeholder-zinc-300 dark:placeholder-zinc-700 focus:outline-none transition-colors" />
+            </td>
+            <td class="py-1.5 px-2">
+              <input data-num="${row.Number}" data-field="Action" value="${escapeHtml(row.Action || '')}" placeholder="—"
+                class="table-cell-input w-full bg-transparent hover:bg-zinc-100/70 dark:hover:bg-zinc-800/60 focus:bg-white dark:focus:bg-zinc-950 border border-transparent focus:border-zinc-300 dark:focus:border-zinc-700 rounded-md px-2.5 py-1 text-zinc-800 dark:text-zinc-200 placeholder-zinc-300 dark:placeholder-zinc-700 focus:outline-none transition-colors" />
+            </td>
+            <td class="py-1.5 px-2">
+              <input data-num="${row.Number}" data-field="Object" value="${escapeHtml(row.Object || '')}" placeholder="—"
+                class="table-cell-input w-full bg-transparent hover:bg-zinc-100/70 dark:hover:bg-zinc-800/60 focus:bg-white dark:focus:bg-zinc-950 border border-transparent focus:border-zinc-300 dark:focus:border-zinc-700 rounded-md px-2.5 py-1 text-zinc-950 dark:text-zinc-50 font-semibold placeholder-zinc-300 dark:placeholder-zinc-700 focus:outline-none transition-colors" />
+            </td>
+            <td class="py-2 px-3.5 text-right ${rtColor}">${avgRtStr}</td>
+            <td class="py-2 px-3.5 text-right text-zinc-500 dark:text-zinc-400">${accStr}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 6. EVENT LISTENERS
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      const answerInput = document.getElementById('answer-input');
+
+      // Theme Toggle
+      document.getElementById('btn-theme-toggle').addEventListener('click', toggleTheme);
+
+      // View Navigation
+      document.getElementById('nav-train').addEventListener('click', () => switchView('train'));
+      document.getElementById('nav-dict').addEventListener('click', () => switchView('dict'));
+
+      // Typing Input Events
+      answerInput.addEventListener('input', () => {
+        if (state.autoAdvance) {
+          checkSubmission(true);
+        }
+      });
+
+      answerInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          checkSubmission(false);
+        } else if (e.key === ' ') {
+          e.preventDefault();
+          revealAndSkip();
+        } else if (e.key === '?') {
+          e.preventDefault();
+          const toggle = document.getElementById('toggle-phonetics');
+          toggle.checked = !toggle.checked;
+          state.showPhonetics = toggle.checked;
+          document.getElementById('prompt-phonetics').style.opacity = state.showPhonetics ? '1' : '0';
+        }
+      });
+
+      // Arena Controls
+      document.getElementById('btn-submit').addEventListener('click', () => checkSubmission(false));
+      document.getElementById('btn-reveal').addEventListener('click', revealAndSkip);
+      document.getElementById('btn-restart').addEventListener('click', () => startSession());
+
+      // Mode Selector
+      const activePill = 'px-2.5 py-1 rounded-md text-xs font-medium transition-all bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-50 shadow-sm';
+      const inactivePill = 'px-2.5 py-1 rounded-md text-xs font-medium transition-all text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200';
+
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.mode-btn').forEach(b => b.className = `mode-btn ${inactivePill}`);
+          btn.className = `mode-btn ${activePill}`;
+          state.mode = btn.dataset.mode;
+          startSession();
+        });
+      });
+
+      // PAO Column Selector
+      document.querySelectorAll('.col-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const col = btn.dataset.col;
+          const hasEntries = dictionary.some(r => (r[col] || '').trim().length > 0);
+          if (!hasEntries) {
+            showToast(`Add entries to "${col}" in the Dictionary tab to unlock.`, 'info');
+            return;
+          }
+          document.querySelectorAll('.col-btn').forEach(b => b.className = `col-btn ${inactivePill}`);
+          btn.className = `col-btn ${activePill}`;
+          state.column = col;
+          startSession();
+        });
+      });
+
+      // Range Presets
+      const activeRangePill = 'range-btn px-2 py-1 rounded-md text-[11px] font-mono transition-colors bg-zinc-900 dark:bg-zinc-100 text-zinc-50 dark:text-zinc-950 font-medium shrink-0';
+      const inactiveRangePill = 'range-btn px-2 py-1 rounded-md text-[11px] font-mono transition-colors text-zinc-500 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 shrink-0';
+
+      document.querySelectorAll('.range-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.range-btn').forEach(b => b.className = inactiveRangePill);
+          btn.className = activeRangePill;
+          const [minStr, maxStr] = btn.dataset.range.split('-');
+          state.rangeMin = parseInt(minStr, 10);
+          state.rangeMax = parseInt(maxStr, 10);
+          document.getElementById('range-from').value = state.rangeMin;
+          document.getElementById('range-to').value = state.rangeMax;
+          startSession();
+        });
+      });
+
+      // Custom From–To Range
+      document.getElementById('btn-apply-range').addEventListener('click', () => {
+        let fromVal = parseInt(document.getElementById('range-from').value, 10);
+        let toVal = parseInt(document.getElementById('range-to').value, 10);
+        if (isNaN(fromVal)) fromVal = 0;
+        if (isNaN(toVal)) toVal = 99;
+        fromVal = Math.max(0, Math.min(99, fromVal));
+        toVal = Math.max(0, Math.min(99, toVal));
+        if (fromVal > toVal) [fromVal, toVal] = [toVal, fromVal];
+
+        document.getElementById('range-from').value = fromVal;
+        document.getElementById('range-to').value = toVal;
+        state.rangeMin = fromVal;
+        state.rangeMax = toVal;
+
+        document.querySelectorAll('.range-btn').forEach(b => b.className = inactiveRangePill);
+        startSession();
+      });
+
+      // Toggles
+      document.getElementById('toggle-auto-advance').addEventListener('change', (e) => {
+        state.autoAdvance = e.target.checked;
+        answerInput.focus();
+      });
+
+      document.getElementById('toggle-phonetics').addEventListener('change', (e) => {
+        state.showPhonetics = e.target.checked;
+        document.getElementById('prompt-phonetics').style.opacity = state.showPhonetics ? '1' : '0';
+        answerInput.focus();
+      });
+
+      // Summary Buttons
+      document.getElementById('btn-new-deck').addEventListener('click', () => startSession());
+      document.getElementById('btn-drill-weak').addEventListener('click', () => {
+        const panel = document.getElementById('summary-panel');
+        const weakNums = JSON.parse(panel.dataset.weakNumbers || '[]');
+        const subset = dictionary.filter(d => weakNums.includes(d.Number) && (d[state.column] || '').trim());
+        startSession(subset.length > 0 ? subset : null);
+      });
+
+      // Dictionary Search & Inline Edits
+      document.getElementById('table-search').addEventListener('input', (e) => {
+        renderTable(e.target.value);
+      });
+
+      document.getElementById('dictionary-tbody').addEventListener('input', (e) => {
+        if (!e.target.classList.contains('table-cell-input')) return;
+        const num = e.target.dataset.num;
+        const field = e.target.dataset.field;
+        const row = dictionary.find(r => r.Number === num);
+        if (row) {
+          row[field] = e.target.value;
+          saveDictionary();
+        }
+      });
+
+      // Two-Click Reset Stats Confirmation
+      let resetStatsTimeout = null;
+      document.getElementById('btn-reset-stats').addEventListener('click', (e) => {
+        const btn = e.target;
+        if (btn.dataset.armed !== 'true') {
+          btn.dataset.armed = 'true';
+          btn.textContent = 'Confirm Reset';
+          resetStatsTimeout = setTimeout(() => {
+            btn.dataset.armed = 'false';
+            btn.textContent = 'Reset Stats';
+          }, 3000);
+        } else {
+          clearTimeout(resetStatsTimeout);
+          btn.dataset.armed = 'false';
+          btn.textContent = 'Reset Stats';
+          itemStats = {};
+          saveItemStats();
+          renderTable(document.getElementById('table-search').value);
+          showToast('Cleared reaction time & accuracy history.', 'info');
+        }
+      });
+
+      // Two-Click Reset Defaults Confirmation
+      let resetDefaultsTimeout = null;
+      document.getElementById('btn-reset-defaults').addEventListener('click', (e) => {
+        const btn = e.target;
+        if (btn.dataset.armed !== 'true') {
+          btn.dataset.armed = 'true';
+          btn.textContent = 'Confirm Reset';
+          resetDefaultsTimeout = setTimeout(() => {
+            btn.dataset.armed = 'false';
+            btn.textContent = 'Reset Defaults';
+          }, 3000);
+        } else {
+          clearTimeout(resetDefaultsTimeout);
+          btn.dataset.armed = 'false';
+          btn.textContent = 'Reset Defaults';
+          dictionary = JSON.parse(JSON.stringify(DEFAULT_DICTIONARY));
+          saveDictionary();
+          renderTable(document.getElementById('table-search').value);
+          showToast('Restored built-in 00–99 defaults.', 'info');
+        }
+      });
+
+      // Initialize
+      updateColumnAvailability();
+      startSession();
+    });
+  </script>
+</body>
+</html>
