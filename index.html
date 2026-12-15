@@ -229,7 +229,7 @@
               Peek / Skip <kbd class="ml-1 px-1 py-0.5 text-[10px] font-mono bg-white dark:bg-zinc-900 rounded border border-zinc-200 dark:border-zinc-700 text-zinc-400">Space</kbd>
             </button>
             <button id="btn-restart" class="px-3 py-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800/70 text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 font-medium transition-colors">
-              Restart
+              Restart <kbd class="ml-1 px-1 py-0.5 text-[10px] font-mono bg-white dark:bg-zinc-900 rounded border border-zinc-200 dark:border-zinc-700 text-zinc-400">⌘R</kbd>
             </button>
           </div>
         </section>
@@ -1084,6 +1084,17 @@
         const btn = e.target.closest('button');
         if (btn && btn.id !== 'btn-submit' && btn.id !== 'btn-reveal') {
           SoundFX.playClick();
+        }
+      });
+
+      // Cmd+R shortcut to restart Speed Drill
+      document.addEventListener('keydown', (e) => {
+        if (e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'r') {
+          if (state.activeView === 'train') {
+            e.preventDefault();
+            SoundFX.playClick();
+            startSession();
+          }
         }
       });
 
