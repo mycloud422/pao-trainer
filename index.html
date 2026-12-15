@@ -929,7 +929,7 @@
       updateTelemetry();
     }
 
-    function revealAndSkip() {
+    function revealCurrentAnswer() {
       if (!state.currentItem) return;
       const elapsed = performance.now() - state.cardStartTime;
       state.hadMistakeOnCurrent = true;
@@ -943,7 +943,24 @@
         <span class="text-amber-600 dark:text-amber-400 font-mono">${state.currentItem.Number} = <strong class="text-zinc-900 dark:text-zinc-50">${state.currentItem[state.column]}</strong></span>
       `;
       document.getElementById('last-split').innerHTML = `Skipped: <span class="text-amber-600 dark:text-amber-400">${state.currentItem.Number} (${state.currentItem[state.column]})</span>`;
+      updateTelemetry();
+    }
 
+    function startPeek() {
+      if (!state.currentItem || state.isPeeking) return;
+      state.isPeeking = true;
+      revealCurrentAnswer();
+    }
+
+    function endPeek() {
+      if (!state.isPeeking) return;
+      state.isPeeking = false;
+      nextCard();
+    }
+
+    function revealAndSkip() {
+      if (!state.currentItem || state.isPeeking) return;
+      revealCurrentAnswer();
       setTimeout(() => {
         nextCard();
       }, 650);
@@ -1121,7 +1138,12 @@
           checkSubmission(false);
         } else if (e.key === ' ') {
           e.preventDefault();
-          revealAndSkip();
+          if (e.repeat) return;
+          if (e.shiftKey) {
+            startPeek();
+          } else {
+            revealAndSkip();
+          }
         } else if (e.key === '?') {
           e.preventDefault();
           const toggle = document.getElementById('toggle-phonetics');
@@ -1131,9 +1153,28 @@
         }
       });
 
+      document.addEventListener('keyup', (e) => {
+        if (state.isPeeking && (e.key === ' ' || e.key === 'Shift')) {
+          endPeek();
+        }
+      });
+
       // Arena Controls
       document.getElementById('btn-submit').addEventListener('click', () => checkSubmission(false));
-      document.getElementById('btn-reveal').addEventListener('click', revealAndSkip);
+      const revealBtn = document.getElementById('btn-reveal');
+      revealBtn.addEventListener('pointerdown', (e) => {
+        if (e.shiftKey) {
+          e.preventDefault();
+          startPeek();
+        }
+      });
+      document.addEventListener('pointerup', () => {
+        if (state.isPeeking) endPeek();
+      });
+      revealBtn.addEventListener('click', (e) => {
+        if (e.shiftKey || state.isPeeking) return;
+        revealAndSkip();
+      });
       document.getElementById('btn-restart').addEventListener('click', () => startSession());
 
       // Mode Selector
