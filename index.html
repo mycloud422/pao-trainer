@@ -209,7 +209,7 @@
             <div id="feedback-banner" class="h-6 mb-3 flex items-center justify-center text-xs font-medium"></div>
 
             <!-- Typing Input Box -->
-            <div class="w-full max-w-sm sm:max-w-md">
+            <div id="typing-input-wrap" class="w-full max-w-sm sm:max-w-md">
               <input
                 id="answer-input"
                 type="text"
@@ -221,6 +221,9 @@
                 class="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 focus:border-zinc-900 dark:focus:border-zinc-400 rounded-xl px-5 py-4 text-center font-mono text-2xl sm:text-3xl font-semibold text-zinc-900 dark:text-zinc-50 placeholder-zinc-400 dark:placeholder-zinc-600 focus:outline-none transition-colors"
               />
             </div>
+
+            <!-- MCQ Options Grid -->
+            <div id="mcq-options" class="hidden w-full max-w-md grid grid-cols-2 gap-3"></div>
 
             <!-- Minimal Keyboard Hints & Action Controls -->
             <div class="mt-7 flex flex-wrap items-center justify-center gap-2.5 text-xs text-zinc-500 dark:text-zinc-400">
@@ -296,7 +299,7 @@
         <!-- Drill Mode Selector -->
         <div class="flex flex-col gap-1.5">
           <span class="text-[10px] font-mono uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Mode</span>
-          <div class="grid grid-cols-3 bg-zinc-100 dark:bg-zinc-950 p-0.5 rounded-lg border border-zinc-200/80 dark:border-zinc-800">
+          <div class="grid grid-cols-2 gap-1 bg-zinc-100 dark:bg-zinc-950 p-1 rounded-lg border border-zinc-200/80 dark:border-zinc-800">
             <button data-mode="deck" class="mode-btn px-2 py-1.5 rounded-md text-xs font-medium transition-all bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-50 shadow-sm truncate">
               Full Deck
             </button>
@@ -305,6 +308,9 @@
             </button>
             <button data-mode="weakness" class="mode-btn px-2 py-1.5 rounded-md text-xs font-medium transition-all text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 truncate">
               Weakness
+            </button>
+            <button data-mode="mcq" class="mode-btn px-2 py-1.5 rounded-md text-xs font-medium transition-all text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 truncate">
+              MCQ
             </button>
           </div>
         </div>
@@ -770,7 +776,7 @@
       state.sessionResults = [];
       state.streak = 0;
 
-      if (state.mode === 'deck') {
+      if (state.mode === 'deck' || state.mode === 'mcq') {
         state.queue = shuffleArray(pool);
       } else {
         state.queue = [...pool];
@@ -813,7 +819,7 @@
       inputEl.classList.remove('!border-rose-500', '!border-emerald-500', '!border-amber-500', 'animate-shake');
       state.hadMistakeOnCurrent = false;
 
-      if (state.mode === 'deck') {
+      if (state.mode === 'deck' || state.mode === 'mcq') {
         if (state.queue.length === 0) {
           showSessionSummary();
           return;
@@ -841,12 +847,87 @@
       phonEl.textContent = state.currentItem.Phonetics || '';
       phonEl.style.opacity = state.showPhonetics ? '1' : '0';
 
-      const modeLabel = state.mode === 'deck' ? 'DECK' : state.mode === 'endless' ? 'ENDLESS' : 'WEAKNESS';
+      const modeLabel = state.mode === 'deck' ? 'DECK' : state.mode === 'endless' ? 'ENDLESS' : state.mode === 'mcq' ? 'MCQ' : 'WEAKNESS';
       document.getElementById('arena-tag').textContent = `${state.column.toUpperCase()} · ${modeLabel}`;
+
+      const typingWrap = document.getElementById('typing-input-wrap');
+      const mcqWrap = document.getElementById('mcq-options');
+      const submitBtn = document.getElementById('btn-submit');
+
+      if (state.mode === 'mcq') {
+        typingWrap.classList.add('hidden');
+        submitBtn.classList.add('hidden');
+        mcqWrap.classList.remove('hidden');
+        renderMcqOptions();
+      } else {
+        mcqWrap.classList.add('hidden');
+        typingWrap.classList.remove('hidden');
+        submitBtn.classList.remove('hidden');
+      }
+
       updateTelemetry();
 
       state.cardStartTime = performance.now();
-      inputEl.focus();
+      if (state.mode !== 'mcq') {
+        inputEl.focus();
+      }
+    }
+
+    function renderMcqOptions() {
+      const container = document.getElementById('mcq-options');
+      const correctText = (state.currentItem[state.column] || '').trim();
+      const distractorPool = shuffleArray(
+        dictionary
+          .map(r => (r[state.column] || '').trim())
+          .filter(v => v && v.toLowerCase() !== correctText.toLowerCase())
+      );
+      const uniqueDistractors = [];
+      const seen = new Set([correctText.toLowerCase()]);
+      for (const word of distractorPool) {
+        if (!seen.has(word.toLowerCase())) {
+          seen.add(word.toLowerCase());
+          uniqueDistractors.push(word);
+          if (uniqueDistractors.length === 3) break;
+        }
+      }
+
+      const options = shuffleArray([
+        { text: correctText, isCorrect: true },
+        ...uniqueDistractors.map(text => ({ text, isCorrect: false }))
+      ]);
+
+      container.innerHTML = options.map((opt, idx) => `
+        <button data-correct="${opt.isCorrect}" data-idx="${idx}"
+          class="mcq-opt-btn flex items-center justify-between gap-2 px-4 py-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 hover:bg-zinc-100 dark:hover:bg-zinc-800/80 hover:border-zinc-300 dark:hover:border-zinc-700 text-left font-mono text-base font-semibold text-zinc-900 dark:text-zinc-100 transition-all">
+          <span class="truncate">${escapeHtml(opt.text)}</span>
+          <kbd class="px-1.5 py-0.5 text-[10px] font-mono bg-white dark:bg-zinc-900 rounded border border-zinc-200 dark:border-zinc-700 text-zinc-400 shrink-0">${idx + 1}</kbd>
+        </button>
+      `).join('');
+
+      container.querySelectorAll('.mcq-opt-btn').forEach(btn => {
+        btn.addEventListener('click', () => handleMcqChoice(btn));
+      });
+    }
+
+    function handleMcqChoice(btn) {
+      if (!state.currentItem || btn.dataset.locked === 'true') return;
+      const isCorrect = btn.dataset.correct === 'true';
+
+      if (isCorrect) {
+        document.querySelectorAll('.mcq-opt-btn').forEach(b => b.dataset.locked = 'true');
+        btn.classList.add('!border-emerald-500', '!bg-emerald-500/15', 'text-emerald-600', 'dark:text-emerald-400');
+        handleCorrectAnswer();
+      } else {
+        state.hadMistakeOnCurrent = true;
+        state.streak = 0;
+        btn.classList.remove('animate-shake');
+        void btn.offsetWidth;
+        btn.classList.add('!border-rose-500', '!bg-rose-500/10', 'text-rose-600', 'dark:text-rose-400', 'animate-shake');
+        flashArenaBorder('!border-rose-500/50');
+        SoundFX.playLose();
+        document.getElementById('prompt-phonetics').style.opacity = '1';
+        updateTelemetry();
+      }
     }
 
     function recordMetric(item, ms, firstTry) {
@@ -981,7 +1062,7 @@
       const total = state.sessionResults.length;
       const accStr = total === 0 ? '—' : `${Math.round((state.sessionResults.filter(r => r.firstTry).length / total) * 100)}%`;
       const avgStr = total === 0 ? '—' : `${Math.round(state.sessionResults.reduce((sum, r) => sum + r.ms, 0) / total)}ms`;
-      const remStr = state.mode === 'deck' ? String(state.queue.length + (state.currentItem ? 1 : 0)) : '∞';
+      const remStr = (state.mode === 'deck' || state.mode === 'mcq') ? String(state.queue.length + (state.currentItem ? 1 : 0)) : '∞';
 
       document.getElementById('stat-streak').textContent = state.streak;
       document.getElementById('stat-acc').textContent = accStr;
@@ -1110,21 +1191,34 @@
     document.addEventListener('DOMContentLoaded', () => {
       const answerInput = document.getElementById('answer-input');
 
-      // Global button click sound (modern.mp3) for all buttons except submit/reveal (which play win/lose)
+      // Global button click sound (modern.mp3) for all buttons except submit/reveal/mcq options (which play win/lose)
       document.addEventListener('click', (e) => {
         const btn = e.target.closest('button');
-        if (btn && btn.id !== 'btn-submit' && btn.id !== 'btn-reveal') {
+        if (btn && btn.id !== 'btn-submit' && btn.id !== 'btn-reveal' && !btn.classList.contains('mcq-opt-btn')) {
           SoundFX.playClick();
         }
       });
 
-      // Cmd+R shortcut to restart Speed Drill
+      // Cmd+R shortcut to restart Speed Drill & 1-4 / Space shortcuts for MCQ mode
       document.addEventListener('keydown', (e) => {
         if (e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'r') {
           if (state.activeView === 'train') {
             e.preventDefault();
             SoundFX.playClick();
             startSession();
+          }
+          return;
+        }
+        if (state.activeView === 'train' && state.mode === 'mcq' && !document.getElementById('drill-arena').classList.contains('hidden')) {
+          if (['1', '2', '3', '4'].includes(e.key) && !e.metaKey && !e.ctrlKey && !e.altKey) {
+            const optBtn = document.querySelector(`.mcq-opt-btn[data-idx="${Number(e.key) - 1}"]`);
+            if (optBtn) {
+              e.preventDefault();
+              handleMcqChoice(optBtn);
+            }
+          } else if (e.key === ' ') {
+            e.preventDefault();
+            if (!e.repeat) startPeek();
           }
         }
       });
